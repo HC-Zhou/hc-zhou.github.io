@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090a0d">
+  <title>HC-Zhou · 全栈开发与 AI 工程</title>
+  <meta name="description" content="我是 HC-Zhou。这里收录了我做的实时视觉对话助手、遥感影像分割模型和异步工作流。">
+  <link rel="canonical" href="https://hc-zhou.github.io/">
+  <link rel="icon" href="./assets/hc.svg" type="image/svg+xml">
+  <script>
+    try {
+      const preference = localStorage.getItem('hc-theme');
+      if (preference === 'light') document.documentElement.dataset.theme = preference;
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="./assets/glass/glass.css">
+  <link rel="stylesheet" href="./assets/site.css">
+  <script type="module" src="./assets/site.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#work">跳到精选作品</a>
+  <header class="shell">
+    <a class="brand" href="#top" aria-label="HC-Zhou 首页">
+      <svg viewBox="0 0 48 40" aria-hidden="true">
+        <path fill="currentColor" d="M5 6h6v11h6V6h6v28h-6V23h-6v11H5zM43 6v6h-6c-4 0-6 3-6 8s2 8 6 8h6v6h-6c-8 0-12-5-12-14S29 6 37 6z"/>
+        <circle cx="40" cy="20" r="3.6"/>
+      </svg>
+    </a>
+    <nav aria-label="主导航">
+      <a href="#work"><i data-icon="folder"></i>作品</a>
+      <a href="https://github.com/HC-Zhou" target="_blank" rel="noopener noreferrer me">GitHub<i data-icon="external-link"></i></a>
+      <button type="button" id="theme" aria-label="切换到浅色主题" class="round js-only">
+        <i data-icon="sun"></i><i data-icon="moon"></i>
+      </button>
+    </nav>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="name">
+      <div class="bio">
+        <p class="hello">你好，我是</p>
+        <h1 id="name" lang="en">HC-Zhou<span aria-hidden="true">.</span></h1>
+        <p class="statement"><span>我做全栈开发和AI工程，写过遥感分割模型，</span><span>也做过能看着画面和你聊天的语音助手。</span></p>
+      </div>
+      <div class="mark" data-engine="still">
+        <button type="button" id="release" disabled aria-label="让 HC 光丝散成粒子，再重新聚合">
+          <img class="still" src="./assets/art/hc-dark.webp" fetchpriority="high" alt="" width="1040" height="740">
+          <canvas class="silk" aria-hidden="true"></canvas>
+          <canvas class="dust" aria-hidden="true"></canvas>
+        </button>
+        <div class="mark-controls js-only">
+          <label for="release" class="gesture" aria-hidden="true"><i data-icon="mouse-pointer-click"></i>点击拨动光丝</label>
+          <button type="button" id="pause" class="round" aria-label="暂停光丝动画" hidden>
+            <i data-icon="pause"></i><i data-icon="play"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+    <section id="work" aria-labelledby="work-heading">
+      <div class="section-head">
+        <h2 id="work-heading">精选作品 <em lang="en">Selected Work</em></h2>
+        <a href="https://github.com/HC-Zhou?tab=repositories" target="_blank" rel="noopener noreferrer">全部仓库<i data-icon="external-link"></i></a>
+      </div>
+      <div class="projects">
+        <article id="sight">
+          <button class="poster" aria-label="预览 SightTalk-AI" aria-haspopup="dialog" type="button" disabled>
+            <span class="visual mountain">
+              <img src="./assets/art/mountains.webp" alt="雪山日出和对话声波示意" width="1586" height="992" decoding="async">
+              <span class="voice" aria-hidden="true"></span>
+            </span>
+            <span class="glass js-only" data-pill><i class="ink" data-icon="expand"></i><span class="ink">预览</span></span>
+          </button>
+          <div class="caption">
+            <div class="project-head">
+              <span class="number">01</span>
+              <h3 lang="en">SightTalk-AI</h3>
+              <a class="source" href="https://github.com/HC-Zhou/SightTalk-AI" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 SightTalk-AI 源码"><i data-icon="code"></i>源码</a>
+            </div>
+            <p>边看边聊的实时语音助手，可以随时打断它。</p>
+          </div>
+          <template>
+            <div class="demo voice-demo">
+              <button class="run" type="button"><i data-icon="play"></i><span>播放示意</span></button>
+              <p role="status">试一段雪山前的对话。</p>
+            </div>
+            <p>对着摄像头问一句「哪边的山峰最亮？」浏览器把声音和画面送进同一个LiveKit房间。助手一边听，一边抽取画面，回答时把语音和字幕传回来。想换个问题，可以直接打断。</p>
+            <small>静音情景演示，使用预设对话，不会调用你的摄像头或麦克风。</small>
+          </template>
+        </article>
+        <article id="hst">
+          <button class="poster" aria-label="预览 HST-UNet 分割对照" aria-haspopup="dialog" type="button" disabled>
+            <span class="visual city">
+              <img src="./assets/art/city.webp" alt="俯视街区示意" width="1200" height="800" decoding="async">
+              <img class="mask" src="./assets/art/classes.webp" alt="相同街区的分类色块" width="1200" height="800" decoding="async">
+              <span class="divider" aria-hidden="true"></span>
+            </span>
+            <span class="glass js-only" data-pill><i class="ink" data-icon="expand"></i><span class="ink">对照</span></span>
+          </button>
+          <div class="caption">
+            <div class="project-head">
+              <span class="number">02</span>
+              <h3 lang="en">HST-UNet</h3>
+              <a class="source" href="https://github.com/HC-Zhou/HST-UNet" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 HST-UNet 源码"><i data-icon="code"></i>源码</a>
+            </div>
+            <p>逐像素划分遥感影像中的建筑、树木与地表。</p>
+          </div>
+          <template>
+            <div class="demo compare">
+              <label for="split">拖动图中分界线，对照街区和分类</label>
+              <output for="split"></output>
+            </div>
+            <p>一棵树和旁边的草地都是绿色，怎么画出它们的边界？HST-UNet融合不同尺度的图像特征，在恢复空间细节的同时，为每个像素分配类别。</p>
+            <small>原创配对示意图，按Potsdam的地表、建筑、低矮植被、树木、车辆和背景六类绘制。配色经过调整，未使用模型预测结果。</small>
+          </template>
+        </article>
+        <article id="flow">
+          <button class="poster" aria-label="预览 AsyncFlow 任务流转" aria-haspopup="dialog" type="button" disabled>
+            <span class="visual stream">
+              <img src="./assets/art/flow.webp" alt="一束信号依次穿过玻璃节点的工作流示意" width="1672" height="941" fetchpriority="low" decoding="async">
+            </span>
+            <span class="glass js-only" data-pill><i class="ink" data-icon="expand"></i><span class="ink">预览</span></span>
+          </button>
+          <div class="caption">
+            <div class="project-head">
+              <span class="number">03</span>
+              <h3 lang="en">AsyncFlow</h3>
+              <a class="source" href="https://github.com/HC-Zhou/AsyncFlow" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 AsyncFlow 源码"><i data-icon="code"></i>源码</a>
+            </div>
+            <p>让耗时任务在后台分步执行，自动把上一步的结果交给下一步。</p>
+          </div>
+          <template>
+            <div class="demo sequence">
+              <button class="run" type="button"><i data-icon="circle-arrow-right"></i><span>下一步</span></button>
+              <p role="status">01 / 04　整理依赖列表</p>
+            </div>
+            <p>以生成一份分析报告为例，先列出软件依赖，再逐项分析，最后汇总结果。Worker每完成一步，就写回下一步需要的数据。下次领到任务时，就能从上次停下的地方继续。</p>
+            <small>这里演示的是多阶段任务的流转顺序，浏览器不会运行后台任务或发送邮件。</small>
+          </template>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="shell">
+    <div>
+      <a href="https://github.com/HC-Zhou" target="_blank" rel="noopener noreferrer me">在 GitHub 找我<i data-icon="external-link"></i></a>
+      <a class="credits" href="./credits.txt">设计与开源致谢</a>
+    </div>
+    <a class="top" href="#top">回到顶部<i data-icon="circle-arrow-up"></i></a>
+  </footer>
+  <dialog aria-labelledby="project-name" id="preview">
+    <div class="sheet">
+      <div class="detail-head">
+        <h2 id="project-name" lang="en"></h2>
+        <a target="_blank" rel="noopener noreferrer"><i data-icon="code"></i>GitHub</a>
+        <button type="button" class="round" aria-label="关闭预览" autofocus><i data-icon="circle-x"></i></button>
+      </div>
+      <div class="detail-media"></div>
+      <div class="story"></div>
+    </div>
+  </dialog>
+</body>
+</html>
