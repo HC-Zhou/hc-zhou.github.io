@@ -33,80 +33,132 @@ for (let i=0; i<73; i++) {
   wave.append(bar);
 }
 
-function mountComparison(visual) {
-  const range = document.createElement('input');
-  range.type = 'range';
-  range.id = 'split';
-  range.min = 0;
-  range.max = 100;
-  range.value = 55;
-  range.setAttribute('aria-label','街区示意图占比，使用左右方向键调整');
+// Both views share a single native range. It stays on the divider on the
+// cover, and gains the full image as a hit area in the expanded view.
+const range = document.querySelector('#split');
+const frame = range.closest('.frame');
+const city = frame.querySelector('.city');
+function setSplit() {
+  const value = range.value+'%';
+  city.style.setProperty('--split',value);
+  frame.style.setProperty('--split',value);
+  range.setAttribute('aria-valuetext','街区图占 '+value);
+  if (range.parentElement === media) story.querySelector('output').value = value;
+  else frame.querySelector('.poster').dispatchEvent(new Event('hc-split'));
+}
+range.disabled = false;
+range.addEventListener('input',setSplit);
+// WebKit stops dragging its range thumb at the clipped edge. Keep the
+// native keyboard semantics, and track a single pointer until it is released.
+let drag;
+function slide(e) {
+  if (drag?.id !== e.pointerId) return;
+  const value = Math.round((e.clientX-drag.left)*100/drag.width);
+  if (value === range.valueAsNumber) return;
+  range.valueAsNumber = value;
+  setSplit();
+}
+range.addEventListener('pointerdown',e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  e.preventDefault();
+  const {left,width} = range.getBoundingClientRect();
+  drag = {id:e.pointerId,left,width};
+  range.focus({preventScroll:true});
+  range.setPointerCapture(e.pointerId);
+  if (range.parentElement === media) slide(e);
+});
+range.addEventListener('pointermove',slide);
+range.addEventListener('lostpointercapture',() => { drag = null; });
+setSplit();
+
+function mountComparison() {
   media.append(range);
-  const apply = () => {
-    const value = range.value + '%';
-    visual.style.setProperty('--split', value);
-    range.setAttribute('aria-valuetext','街区示意图 '+value);
-    story.querySelector('output').value = value;
-  };
-  range.addEventListener('input',apply);
-  apply();
-  return () => { visual.style.removeProperty('--split'); range.remove(); };
+  story.querySelector('.compare').after(document.querySelector('#hst .legend').cloneNode(true));
+  setSplit();
+  return () => frame.append(range);
 }
 
-function mountStoryVisual(id, visual) {
-  if (id === 'hst') return mountComparison(visual);
+function mountClient() {
+  const example = story.querySelector('.example');
+  const dispose = mountIcons(story);
+  media.append(example);
+  const setting = example.querySelector('strong');
+  const field = example.querySelector('.field');
+  const output = example.querySelector('.answer code');
+  const announce = example.querySelector('[role=status]');
+  const modes = story.querySelector('.modes');
+  const answer = 'def reverse(s):\n    return s[::-1]';
+  let tick = 0;
+
+  // Only a timed fixture is displayed. No SDK, interpreter or remote call.
+  function play() {
+    const streaming = modes.querySelector(':checked').value === 'stream';
+    setting.textContent = streaming ? 'True' : 'False';
+    field.textContent = streaming ? 'response.output_text.delta' : 'response.output_text';
+    cancelAnimationFrame(tick);
+    output.textContent = announce.textContent = '';
+    output.classList.add('writing');
+    const start = performance.now();
+    function draw(now) {
+      const elapsed = now - start;
+      const length = reduce.matches ? answer.length :
+        streaming ? Math.min(answer.length, Math.floor(elapsed / 48)) :
+        elapsed >= 680 ? answer.length : 0;
+      if (output.textContent.length !== length) output.textContent = answer.slice(0,length);
+      if (length < answer.length) {
+        tick = requestAnimationFrame(draw);
+      } else {
+        output.classList.remove('writing');
+        announce.textContent = (streaming ? '流式返回完成。' : '完整返回完成。') + answer;
+      }
+    }
+    draw(start);
+  }
+  modes.addEventListener('change',play);
+  story.querySelector('.run').addEventListener('click',play);
+  play();
+  return () => {
+    cancelAnimationFrame(tick);
+    dispose();
+    example.remove();
+  };
+}
+
+function mountConversation(visual) {
   const run = story.querySelector('.run');
   const label = run.querySelector('span');
   const status = story.querySelector('[role=status]');
   const icon = run.querySelector('i');
-  let tick, cursor = 0, clear;
-  const action = (text, name) => {
+  const lines = ['我问　哪边的山峰最亮？','助手　左边的山峰最亮。','助手　右边的山脊还在阴影里。'];
+  let tick, cursor, clear = mountIcons(run);
+  function action(text,name) {
     label.textContent = text;
     icon.dataset.icon = name;
-    clear?.();
+    clear();
     clear = mountIcons(run);
-  };
-  if (id === 'sight') {
-    const lines = ['我问　哪边的山峰最亮？','助手　左边，阳光照在雪峰上。','助手　右边的山脊还在阴影里。'];
-    function end(note) {
-      clearTimeout(tick);
-      tick = null;
-      visual.classList.remove('speaking');
-      status.textContent = note;
-      action('重新播放','repeat');
-    }
-    function speak() {
-      if (cursor === lines.length) return end('对话结束');
-      status.textContent = lines[cursor++];
-      tick = setTimeout(speak,2400);
-    }
-    run.onclick = () => {
-      if (tick) return end('已打断，助手停止回答。');
-      cursor = 0;
-      action('打断','pause');
-      visual.classList.add('speaking');
-      speak();
-    };
-    return () => { clear?.(); clearTimeout(tick); visual.classList.remove('speaking'); };
   }
-  const steps = ['整理依赖列表','分析组件投毒风险','检测组件漏洞','汇总报告并模拟发送'];
-  const signal = document.createElement('span');
-  signal.className = 'signal';
-  visual.append(signal);
-  const place = () => {
-    const dx = [.12,.36,.62,.91][cursor],dy = [.57,.64,.42,.41][cursor];
-    signal.style.transform = 'translate('+ (dx*media.clientWidth)+'px,'+ ((dy-.56)*media.clientHeight)+'px)';
-  };
-  const fit = new ResizeObserver(place);
-  fit.observe(media);
+  function end(note) {
+    clearTimeout(tick);
+    tick = null;
+    visual.classList.remove('speaking');
+    status.textContent = note;
+    action('重新播放','repeat');
+  }
+  function speak() {
+    if (cursor === lines.length) return end('对话结束');
+    status.textContent = lines[cursor++];
+    tick = setTimeout(speak,2400);
+  }
   run.onclick = () => {
-    cursor = (cursor+1)%steps.length;
-    action(cursor===3 ? '重置' : '下一步',cursor===3 ? 'repeat' : 'circle-arrow-right');
-    status.textContent = '0'+(cursor+1)+' / 04　'+steps[cursor];
-    place();
+    if (tick) return end('已打断，助手停止回答。');
+    cursor = 0;
+    action('打断','pause');
+    visual.classList.add('speaking');
+    speak();
   };
-  return () => { clear?.(); fit.disconnect(); signal.remove(); };
+  return () => { clear(); clearTimeout(tick); visual.classList.remove('speaking'); };
 }
+const demos = {hst:mountComparison, codex:mountClient, sight:mountConversation};
 
 let current;
 function showPreview(poster, keyboard) {
@@ -114,106 +166,87 @@ function showPreview(poster, keyboard) {
   const article = poster.closest('article');
   const visual = poster.querySelector('.visual');
   const box = visual.getBoundingClientRect();
-  const title = article.querySelector('h3').textContent;
   const source = preview.querySelector('a');
-  source.href = article.querySelector('.source').href;
-  source.setAttribute('aria-label','在 GitHub 查看 '+title+' 源码');
-  preview.querySelector('h2').textContent = title;
+  const link = article.querySelector('.source');
+  source.href = link.href;
+  source.setAttribute('aria-label',link.getAttribute('aria-label'));
+  preview.querySelector('h2').textContent = article.querySelector('h3').textContent;
   story.replaceChildren(article.querySelector('template').content.cloneNode(true));
-  const dispose = mountIcons(story);
   const backdrop = visual.cloneNode(true);
   backdrop.setAttribute('aria-hidden','true');
   visual.replaceWith(backdrop);
   media.append(visual);
+  const release = demos[article.id](visual);
   preview.showModal();
   preview.scrollTop = 0;
   close.focus({preventScroll:true});
-  const release = mountStoryVisual(article.id, visual);
   document.dispatchEvent(new CustomEvent('hc-preview',{detail:true}));
 
-  // FLIP the sheet about the selected picture. The same DOM image moves back.
+  // The opaque sheet starts clipped to the actual cover. Reveal the controls
+  // after the image has travelled, and reverse the same timeline on close.
   const end = media.getBoundingClientRect();
   const sheet = preview.getBoundingClientRect();
+  const content = visual.getBoundingClientRect();
   const sx = box.width / end.width, sy = box.height / end.height;
   const dx = box.left - sheet.left - (end.left-sheet.left)*sx;
   const dy = box.top - sheet.top - (end.top-sheet.top)*sy;
   const origin = 'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')';
-  preview.style.transformOrigin='top left';
+  const inset = [end.top-sheet.top,sheet.right-end.right,sheet.bottom-end.bottom,end.left-sheet.left];
+  const corners = getComputedStyle(media).borderTopLeftRadius;
+  const clip = 'inset('+inset.map(n=>Math.max(0,n)+'px').join(' ')+' round '+corners+')';
   const duration = reduce.matches ? 130 : keyboard ? 220 : innerWidth<760 ? 410 : 325;
-  const start = reduce.matches ? {opacity:0} : {transform:origin,opacity:.08};
-  const transition = preview.animate([start,{transform:'none',opacity:1}], {
-    duration, easing:'cubic-bezier(.32,.72,0,1)'
-  });
-  current = {poster,visual,backdrop,dispose,release,transition};
+  const easing = getComputedStyle(root).getPropertyValue('--curve').trim();
+  const frames = reduce.matches ? [{opacity:0},{opacity:1}] :
+    [{transform:origin,clipPath:clip},{transform:'none',clipPath:'inset(0 round '+getComputedStyle(preview).borderTopLeftRadius+')'}];
+  const transition = preview.animate(frames,{duration,easing});
+  const parts = [preview.querySelector('.detail-head'),story,media.querySelector('.example')].filter(Boolean);
+  const details = reduce.matches ? [] : parts.map(el=>el.animate([
+    {opacity:0},{opacity:0,offset:.45},{opacity:1}
+  ],{duration}));
+  // The client cover shifts right to make room for the code on a wide sheet.
+  if (!reduce.matches && content.width < end.width-1) {
+    details.push(visual.animate([
+      {transform:'translateX(' + (end.left-content.left) + 'px) scaleX(' + end.width/content.width + ')'},
+      {transform:'none'}
+    ],{duration,easing}));
+  }
+  current = {poster,visual,backdrop,release,transition,details};
 }
 
 function dismiss() {
   if (!current || current.closing) return;
-  const {poster,visual,backdrop,dispose,release,transition} = current;
+  const {poster,visual,backdrop,release,transition,details} = current;
   current.closing = true;
   const finish = () => {
+    [transition,...details].forEach(anim=>anim.cancel());
     release();
-    dispose();
     backdrop.replaceWith(visual);
+    if (visual === city) setSplit();
     preview.close();
     story.replaceChildren();
     current = null;
     poster.focus({preventScroll:true});
     document.dispatchEvent(new CustomEvent('hc-preview',{detail:false}));
   };
-  // On rotation or a scrolled dialog a short dissolve is more accurate.
   if (preview.scrollTop || reduce.matches || transition.playState === 'idle') return finish();
-  transition.reverse();
-  transition.playbackRate = -1.55;
+  if (visual === city) backdrop.style.setProperty('--split',range.value+'%');
+  for (const animation of [transition,...details]) {
+    animation.reverse();
+    animation.playbackRate = -1.55;
+  }
   transition.finished.then(finish,finish);
 }
 
-// Quick comparison on the cover. A tap/Enter opens the persistent, labelled
-// range in the dialog. A horizontal drag can peek without opening it.
-function quickCompare(poster) {
-  const visual = poster.querySelector('.city');
-  let drag, moved = false, timer;
-  poster.addEventListener('pointerdown', e => {
-    if (!e.isPrimary || e.button !== 0) return;
-    moved = false;
-    const box = poster.getBoundingClientRect();
-    if (Math.abs(e.clientX - box.left - box.width*.55) > 24) return;
-    clearTimeout(timer);
-    poster.classList.remove('returning');
-    drag = {id:e.pointerId,x:e.clientX,box};
-    poster.setPointerCapture(e.pointerId);
-  });
-  poster.addEventListener('pointermove', e => {
-    if (drag?.id !== e.pointerId || (!moved && Math.abs(e.clientX-drag.x)<5)) return;
-    moved = true;
-    poster.classList.add('peeking');
-    const at = 100 * (e.clientX-drag.box.left) / drag.box.width;
-    visual.style.setProperty('--split',Math.max(0,Math.min(100,at))+'%');
-  });
-  poster.addEventListener('lostpointercapture', e => {
-    if (drag?.id !== e.pointerId) return;
-    drag = null;
-    if (!moved) return;
-    poster.classList.replace('peeking','returning');
-    visual.style.removeProperty('--split');
-    timer = setTimeout(()=>poster.classList.remove('returning'),350);
-  });
-  poster.addEventListener('click', e => {
-    if (moved && e.detail) e.stopImmediatePropagation();
-    moved = false;
-  });
-}
-quickCompare(document.querySelector('#hst .poster'));
 for (const poster of document.querySelectorAll('.poster')) {
   poster.disabled = false;
   poster.addEventListener('click', event => showPreview(poster,event.detail===0));
 }
 close.addEventListener('click',dismiss);
 // Safari's shortened Tab sequence can skip a range control in a dialog.
-// Explicitly cycle its three actions for both keyboard directions.
+// Use normal tab stops, including just the selected radio in a group.
 preview.addEventListener('keydown', event => {
   if (event.key !== 'Tab' || event.ctrlKey || event.altKey || event.metaKey) return;
-  const controls = [...preview.querySelectorAll('a[href], button, input')];
+  const controls = [...preview.querySelectorAll('a[href],button,input[type=range],input:checked')];
   const at = controls.indexOf(document.activeElement);
   const step = event.shiftKey ? -1 : 1;
   event.preventDefault();
@@ -221,7 +254,11 @@ preview.addEventListener('keydown', event => {
 });
 preview.addEventListener('cancel',e => { e.preventDefault(); dismiss(); });
 preview.addEventListener('click',e => { if (e.target === preview) dismiss(); });
-window.addEventListener('resize',()=> { if (current && !current.closing) current.transition.cancel(); });
+function stopTransition() {
+  if (current) [current.transition,...current.details].forEach(anim=>anim.cancel());
+}
+window.addEventListener('resize',stopTransition);
+reduce.addEventListener('change',stopTransition);
 updateTheme();
 mountIcons(document);
 root.classList.add('ready');

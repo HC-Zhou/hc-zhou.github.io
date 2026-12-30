@@ -8,8 +8,11 @@ const hover = matchMedia('(hover: hover) and (prefers-reduced-motion: no-prefere
 const optics = { edge: 1.25, power: 2.6, dispersion: .15 };
 const limit = (v, min, max) => Math.max(min, Math.min(max, v));
 
-function attach(stage, image) {
+function attach(stage, images) {
   const control = stage.querySelector('.glass');
+  const [base,mask] = images;
+  const blend = mask && document.createElement('canvas');
+  let image = mask || base;
   const sample = sampler();
   const native = isLensSupported();
   const lens = native ? liquidGlass(control, { ...optics, enabled: !opaque.matches }) : null;
@@ -21,6 +24,7 @@ function attach(stage, image) {
     if (native || pending || opaque.matches) return;
     pending = true;
     const { createRefraction } = await import('./refract.js');
+    if (opaque.matches) { pending = false; return; }
     const canvas = document.createElement('canvas');
     canvas.className = 'refraction';
     canvas.setAttribute('aria-hidden', 'true');
@@ -56,13 +60,51 @@ function attach(stage, image) {
     control.style.setProperty('--floor', floor.toFixed(3));
     Object.assign(rect, {saturate: dark ? 1.6 : 1.8, brightness: dark ? .8 : 1.06, keep: saturate});
   }
+
+  // In the comparison the lens can straddle two images. Only composite them
+  // while the divider is under the lens; otherwise reuse the original bitmap.
+  function surface(width,height,left,right) {
+    if (!mask) return base;
+    const x = width * parseFloat(getComputedStyle(stage.querySelector('.city')).getPropertyValue('--split')) / 100;
+    if (x < left - 3) return mask;
+    if (x > right + 3) return base;
+    const ratio = Math.min(devicePixelRatio || 1,1.5);
+    const w = Math.round(width*ratio), h = Math.round(height*ratio);
+    if (blend.width !== w) blend.width = w;
+    if (blend.height !== h) blend.height = h;
+    const ctx = blend.getContext('2d');
+    const scale = Math.max(w/base.naturalWidth,h/base.naturalHeight);
+    const dw = base.naturalWidth*scale, dh = base.naturalHeight*scale;
+    const draw = el => ctx.drawImage(el,(w-dw)/2,(h-dh)/2,dw,dh);
+    draw(mask);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0,0,x*ratio,h);
+    ctx.clip();
+    draw(base);
+    ctx.restore();
+    ctx.fillStyle = '#fff';
+    ctx.fillRect((x-1)*ratio,0,2*ratio,h);
+    return blend;
+  }
+  stage.addEventListener('hc-split',() => {
+    if (!rect || opaque.matches) return;
+    const next = surface(stage.clientWidth,stage.clientHeight,rect.x,rect.x+rect.w);
+    if (next === image && next !== blend) return;
+    image = next;
+    if (sample.capture(image,stage.clientWidth,stage.clientHeight)) tone();
+    renderer?.frame();
+  });
+
   function measure() {
     cancelAnimationFrame(frame); frame = 0;
     stage.removeAttribute('data-tuning');
     control.style.removeProperty('left');
     control.style.removeProperty('top');
     const a = stage.getBoundingClientRect(), b = control.getBoundingClientRect();
-    if (!a.width || !b.width || !sample.capture(image, a.width, a.height)) return;
+    if (!a.width || !b.width) return;
+    image = surface(a.width,a.height,b.left-a.left,b.right-a.left);
+    if (!sample.capture(image,a.width,a.height)) return;
     home = { x: b.x-a.x, y:b.y-a.y };
     point = {...home}; goal = home;
     rect = {w:b.width, h:b.height, ...optics, radius:b.height/2, rim:b.height/3.5, blur:2, contrast:1};
@@ -92,7 +134,7 @@ function attach(stage, image) {
     stage.setAttribute('data-tuning','');
     if (!frame) frame = requestAnimationFrame(follow);
   }
-  if (!stage.querySelector('.mask')) {
+  if (!mask) {
     stage.addEventListener('pointermove', event => {
       if (!hover.matches || opaque.matches || event.pointerType !== 'mouse' || !rect) return;
       const a = stage.getBoundingClientRect();
@@ -113,8 +155,9 @@ function attach(stage, image) {
 
 export function applyGlass() {
   for (const stage of document.querySelectorAll('.poster')) {
-    const img = stage.querySelector('.mask') || stage.querySelector('img');
-    if (img.complete && img.naturalWidth) attach(stage,img);
-    else img.addEventListener('load', () => attach(stage,img), { once: true });
+    const images = [...stage.querySelectorAll('img')];
+    Promise.all(images.map(img=>img.decode())).then(()=>attach(stage,images),()=>{
+      stage.dataset.refract = 'css';
+    });
   }
 }

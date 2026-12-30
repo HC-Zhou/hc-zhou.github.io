@@ -5,7 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#090a0d">
   <title>HC-Zhou · 全栈开发与 AI 工程</title>
-  <meta name="description" content="我是 HC-Zhou。这里收录了我做的实时视觉对话助手、遥感影像分割模型和异步工作流。">
+  <meta name="description" content="HC-Zhou 的全栈开发与 AI 工程作品集。探索 HST-UNet 遥感分割、gpt-codex-client Python 客户端和 SightTalk-AI 视觉对话。">
+  <meta property="og:title" content="HC-Zhou · 全栈开发与 AI 工程">
+  <meta property="og:description" content="HST-UNet、gpt-codex-client 和 SightTalk-AI 的交互演示与源码。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hc-zhou.github.io/">
   <link rel="canonical" href="https://hc-zhou.github.io/">
   <link rel="icon" href="./assets/hc.svg" type="image/svg+xml">
   <script>
@@ -16,6 +20,7 @@
   </script>
   <link rel="stylesheet" href="./assets/glass/glass.css">
   <link rel="stylesheet" href="./assets/site.css">
+  <noscript><style>.js-only, [data-icon] { display: none !important; }</style></noscript>
   <script type="module" src="./assets/site.js"></script>
 </head>
 <body id="top">
@@ -40,7 +45,7 @@
       <div class="bio">
         <p class="hello">你好，我是</p>
         <h1 id="name" lang="en">HC-Zhou<span aria-hidden="true">.</span></h1>
-        <p class="statement"><span>我做全栈开发和AI工程，写过遥感分割模型，</span><span>也做过能看着画面和你聊天的语音助手。</span></p>
+        <p class="statement"><span>我做全栈开发和AI工程，</span><span>写过遥感模型，也做开发工具和语音助手。</span></p>
       </div>
       <div class="mark" data-engine="still">
         <button type="button" id="release" disabled aria-label="让 HC 光丝散成粒子，再重新聚合">
@@ -59,92 +64,113 @@
     <section id="work" aria-labelledby="work-heading">
       <div class="section-head">
         <h2 id="work-heading">精选作品 <em lang="en">Selected Work</em></h2>
-        <a href="https://github.com/HC-Zhou?tab=repositories" target="_blank" rel="noopener noreferrer">全部仓库<i data-icon="external-link"></i></a>
       </div>
       <div class="projects">
+        <article id="hst">
+          <div class="frame">
+            <button class="poster" aria-label="预览 HST-UNet 分割示意" aria-haspopup="dialog" type="button" disabled>
+              <span class="visual city">
+                <img src="./assets/art/city.webp" alt="街区俯视示意图" width="1200" height="800" decoding="async">
+                <img class="mask" src="./assets/art/classes.webp" alt="同一街区的六类地物分区" width="1200" height="800" decoding="async">
+                <span class="divider" aria-hidden="true"></span>
+              </span>
+              <span class="glass js-only" data-pill><i class="ink" data-icon="expand"></i><span class="ink">分割示意</span></span>
+            </button>
+            <input type="range" id="split" class="js-only" min="0" max="100" value="58"
+                   aria-label="调整街区图和分割图的分界线" disabled>
+          </div>
+          <div class="caption">
+            <div class="project-head">
+              <span class="number" aria-hidden="true">01</span>
+              <h3 lang="en">HST-UNet</h3>
+              <a class="source" href="https://github.com/HC-Zhou/HST-UNet" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 HST-UNet 源码"><i data-icon="code"></i>源码</a>
+            </div>
+            <p>逐像素识别遥感影像里的建筑、树木和车辆。</p>
+            <ul class="legend" aria-label="分割示意图图例">
+              <li>建筑</li><li>树木</li><li>低矮植被</li>
+              <li>地表</li><li>车辆</li><li>背景</li>
+            </ul>
+            <p class="hint js-only">拖动分界线，看看屋顶的轮廓。</p>
+            <noscript>图中为街区和分割示意。</noscript>
+          </div>
+          <template>
+            <div class="demo compare">
+              <label for="split">拖动分界线，对照街区与分类</label>
+              <output for="split"></output>
+            </div>
+            <p>树冠和草地颜色相近，怎么区分？HST-UNet融合不同尺度的图像特征，既看局部纹理，也看周围的街区。</p>
+            <small>按Potsdam六类地物绘制的示意图，未使用模型预测结果。</small>
+          </template>
+        </article>
+        <article id="codex">
+          <button class="poster" aria-label="预览 gpt-codex-client 的两种响应方式" aria-haspopup="dialog" type="button" disabled>
+            <span class="visual client">
+              <img src="./assets/art/codex.webp" alt="gpt-codex-client 项目标志与流动的像素" width="1672" height="941" decoding="async">
+            </span>
+            <span class="glass js-only" data-pill><i class="ink" data-icon="expand"></i><span class="ink">预览</span></span>
+          </button>
+          <div class="caption">
+            <div class="project-head">
+              <span class="number" aria-hidden="true">02</span>
+              <h3 lang="en">gpt-codex-client</h3>
+              <a class="source" href="https://github.com/HC-Zhou/gpt-codex-client" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 gpt-codex-client 源码"><i data-icon="code"></i>源码</a>
+            </div>
+            <p>在Python里流式读取ChatGPT或Codex的回复。</p>
+          </div>
+          <template>
+            <div class="example">
+              <pre aria-label="Python 请求示意"><code lang="en">client.responses.<b>create</b>(
+    model=<span>"gpt-5.5"</span>,
+    input=<span>"写一个反转字符串的函数"</span>,
+    stream=<strong>True</strong>,
+)</code></pre>
+              <div class="answer">
+                <span class="field" lang="en">response.output_text.delta</span>
+                <pre aria-hidden="true"><code lang="en"></code></pre>
+                <span class="sr" role="status" aria-atomic="true"></span>
+              </div>
+            </div>
+            <div class="demo client-demo">
+              <div class="modes" role="radiogroup" aria-label="接收回复的方式">
+                <label><input type="radio" name="reply" value="stream" checked>流式返回</label>
+                <label><input type="radio" name="reply" value="full">完整返回</label>
+              </div>
+              <button type="button" class="run"><i data-icon="repeat"></i>重播</button>
+            </div>
+            <p>这个Python客户端沿用OpenAI SDK的调用方式，通过OAuth登录ChatGPT或Codex，支持同步和异步请求。</p>
+            <small>预设回复仅在本地播放，无需登录。</small>
+          </template>
+        </article>
         <article id="sight">
-          <button class="poster" aria-label="预览 SightTalk-AI" aria-haspopup="dialog" type="button" disabled>
+          <button class="poster" aria-label="预览 SightTalk-AI 视觉对话" aria-haspopup="dialog" type="button" disabled>
             <span class="visual mountain">
-              <img src="./assets/art/mountains.webp" alt="雪山日出和对话声波示意" width="1586" height="992" decoding="async">
+              <img src="./assets/art/mountains.webp" alt="雪山日出和语音对话的声波示意" width="1586" height="992" decoding="async">
               <span class="voice" aria-hidden="true"></span>
             </span>
             <span class="glass js-only" data-pill><i class="ink" data-icon="expand"></i><span class="ink">预览</span></span>
           </button>
           <div class="caption">
             <div class="project-head">
-              <span class="number">01</span>
+              <span class="number" aria-hidden="true">03</span>
               <h3 lang="en">SightTalk-AI</h3>
               <a class="source" href="https://github.com/HC-Zhou/SightTalk-AI" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 SightTalk-AI 源码"><i data-icon="code"></i>源码</a>
             </div>
-            <p>边看边聊的实时语音助手，可以随时打断它。</p>
+            <p>边看边聊的语音助手，回答时也能打断。</p>
           </div>
           <template>
             <div class="demo voice-demo">
-              <button class="run" type="button"><i data-icon="play"></i><span>播放示意</span></button>
-              <p role="status">试一段雪山前的对话。</p>
+              <button class="run" type="button"><i data-icon="play"></i><span>播放对话</span></button>
+              <p role="status">哪边的山峰最亮？</p>
             </div>
-            <p>对着摄像头问一句「哪边的山峰最亮？」浏览器把声音和画面送进同一个LiveKit房间。助手一边听，一边抽取画面，回答时把语音和字幕传回来。想换个问题，可以直接打断。</p>
-            <small>静音情景演示，使用预设对话，不会调用你的摄像头或麦克风。</small>
-          </template>
-        </article>
-        <article id="hst">
-          <button class="poster" aria-label="预览 HST-UNet 分割对照" aria-haspopup="dialog" type="button" disabled>
-            <span class="visual city">
-              <img src="./assets/art/city.webp" alt="俯视街区示意" width="1200" height="800" decoding="async">
-              <img class="mask" src="./assets/art/classes.webp" alt="相同街区的分类色块" width="1200" height="800" decoding="async">
-              <span class="divider" aria-hidden="true"></span>
-            </span>
-            <span class="glass js-only" data-pill><i class="ink" data-icon="expand"></i><span class="ink">对照</span></span>
-          </button>
-          <div class="caption">
-            <div class="project-head">
-              <span class="number">02</span>
-              <h3 lang="en">HST-UNet</h3>
-              <a class="source" href="https://github.com/HC-Zhou/HST-UNet" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 HST-UNet 源码"><i data-icon="code"></i>源码</a>
-            </div>
-            <p>逐像素划分遥感影像中的建筑、树木与地表。</p>
-          </div>
-          <template>
-            <div class="demo compare">
-              <label for="split">拖动图中分界线，对照街区和分类</label>
-              <output for="split"></output>
-            </div>
-            <p>一棵树和旁边的草地都是绿色，怎么画出它们的边界？HST-UNet融合不同尺度的图像特征，在恢复空间细节的同时，为每个像素分配类别。</p>
-            <small>原创配对示意图，按Potsdam的地表、建筑、低矮植被、树木、车辆和背景六类绘制。配色经过调整，未使用模型预测结果。</small>
-          </template>
-        </article>
-        <article id="flow">
-          <button class="poster" aria-label="预览 AsyncFlow 任务流转" aria-haspopup="dialog" type="button" disabled>
-            <span class="visual stream">
-              <img src="./assets/art/flow.webp" alt="一束信号依次穿过玻璃节点的工作流示意" width="1672" height="941" fetchpriority="low" decoding="async">
-            </span>
-            <span class="glass js-only" data-pill><i class="ink" data-icon="expand"></i><span class="ink">预览</span></span>
-          </button>
-          <div class="caption">
-            <div class="project-head">
-              <span class="number">03</span>
-              <h3 lang="en">AsyncFlow</h3>
-              <a class="source" href="https://github.com/HC-Zhou/AsyncFlow" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 AsyncFlow 源码"><i data-icon="code"></i>源码</a>
-            </div>
-            <p>让耗时任务在后台分步执行，自动把上一步的结果交给下一步。</p>
-          </div>
-          <template>
-            <div class="demo sequence">
-              <button class="run" type="button"><i data-icon="circle-arrow-right"></i><span>下一步</span></button>
-              <p role="status">01 / 04　整理依赖列表</p>
-            </div>
-            <p>以生成一份分析报告为例，先列出软件依赖，再逐项分析，最后汇总结果。Worker每完成一步，就写回下一步需要的数据。下次领到任务时，就能从上次停下的地方继续。</p>
-            <small>这里演示的是多阶段任务的流转顺序，浏览器不会运行后台任务或发送邮件。</small>
+            <p>浏览器把声音和画面送进同一个LiveKit房间。助手边听边看，实时传回语音和字幕。想换个问题，开口就能打断它。</p>
+            <small>预设静音对话，不调用摄像头或麦克风。</small>
           </template>
         </article>
       </div>
     </section>
   </main>
   <footer class="shell">
-    <div>
-      <a href="https://github.com/HC-Zhou" target="_blank" rel="noopener noreferrer me">在 GitHub 找我<i data-icon="external-link"></i></a>
-      <a class="credits" href="./credits.txt">设计与开源致谢</a>
-    </div>
+    <a class="credits" href="./credits.txt">设计与开源致谢</a>
     <a class="top" href="#top">回到顶部<i data-icon="circle-arrow-up"></i></a>
   </footer>
   <dialog aria-labelledby="project-name" id="preview">
