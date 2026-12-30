@@ -1,3 +1,4 @@
+import { initDistrict } from './district.js';
 import { mountIcons } from './controls.js';
 import { applyGlass } from './glass/controls.js';
 import { activateMark } from './threads/interaction.js';
@@ -161,11 +162,12 @@ function mountConversation(visual) {
 const demos = {hst:mountComparison, codex:mountClient, sight:mountConversation};
 
 let current;
-function showPreview(poster, keyboard) {
+function showPreview(poster, keyboard, opener = poster) {
   if (preview.open) return;
   const article = poster.closest('article');
   const visual = poster.querySelector('.visual');
-  const box = visual.getBoundingClientRect();
+  district.visit(article.id);
+  const box = (opener === poster ? visual : opener.querySelector('img')).getBoundingClientRect();
   const source = preview.querySelector('a');
   const link = article.querySelector('.source');
   source.href = link.href;
@@ -210,12 +212,12 @@ function showPreview(poster, keyboard) {
       {transform:'none'}
     ],{duration,easing}));
   }
-  current = {poster,visual,backdrop,release,transition,details};
+  current = {opener,visual,backdrop,release,transition,details};
 }
 
 function dismiss() {
   if (!current || current.closing) return;
-  const {poster,visual,backdrop,release,transition,details} = current;
+  const {opener,visual,backdrop,release,transition,details} = current;
   current.closing = true;
   const finish = () => {
     [transition,...details].forEach(anim=>anim.cancel());
@@ -225,7 +227,7 @@ function dismiss() {
     preview.close();
     story.replaceChildren();
     current = null;
-    poster.focus({preventScroll:true});
+    opener.focus({preventScroll:true});
     document.dispatchEvent(new CustomEvent('hc-preview',{detail:false}));
   };
   if (preview.scrollTop || reduce.matches || transition.playState === 'idle') return finish();
@@ -260,6 +262,7 @@ function stopTransition() {
 window.addEventListener('resize',stopTransition);
 reduce.addEventListener('change',stopTransition);
 updateTheme();
+const district = initDistrict(showPreview);
 mountIcons(document);
 root.classList.add('ready');
 applyGlass();

@@ -20,6 +20,7 @@
   </script>
   <link rel="stylesheet" href="./assets/glass/glass.css">
   <link rel="stylesheet" href="./assets/site.css">
+  <link rel="stylesheet" href="./assets/district.css">
   <noscript><style>.js-only, [data-icon] { display: none !important; }</style></noscript>
   <script type="module" src="./assets/site.js"></script>
 </head>
@@ -45,7 +46,7 @@
       <div class="bio">
         <p class="hello">你好，我是</p>
         <h1 id="name" lang="en">HC-Zhou<span aria-hidden="true">.</span></h1>
-        <p class="statement"><span>我做全栈开发和AI工程，</span><span>写过遥感模型，也做开发工具和语音助手。</span></p>
+        <p class="statement"><span>我做全栈开发和 AI 工程，</span><span>写过遥感模型，也做开发工具和语音助手。</span></p>
       </div>
       <div class="mark" data-engine="still">
         <button type="button" id="release" disabled aria-label="让 HC 光丝散成粒子，再重新聚合">
@@ -59,6 +60,38 @@
             <i data-icon="pause"></i><i data-icon="play"></i>
           </button>
         </div>
+      </div>
+    </section>
+    <section class="district" aria-label="作品街区" data-guide="mint">
+      <div class="map">
+        <div class="model" aria-hidden="true">
+          <div class="path"></div>
+          <div class="actor"></div>
+        </div>
+        <canvas class="village" aria-hidden="true"></canvas>
+        <a class="landmark" href="#hst" aria-label="前往观测站，预览 HST-UNet">
+          <span class="sign" lang="en">HST-UNet</span>
+          <img src="./assets/district/lookout.webp" width="250" height="248" alt="">
+        </a>
+        <a class="landmark" href="#codex" aria-label="前往代码屋，预览 gpt-codex-client">
+          <span class="sign" lang="en">gpt-codex-client</span>
+          <img src="./assets/district/studio.webp" width="250" height="250" alt="">
+        </a>
+        <a class="landmark" href="#sight" aria-label="前往广播塔，预览 SightTalk-AI">
+          <span class="sign" lang="en">SightTalk-AI</span>
+          <img src="./assets/district/radio.webp" width="248" height="248" alt="">
+        </a>
+      </div>
+      <div class="guide-bar">
+        <button id="guide" class="js-only" type="button" aria-label="切换向导，当前为 GPT">
+          <span class="portrait"><img width="240" height="240" src="./assets/district/mint.webp" alt=""></span>
+          <span class="role"><b lang="en">GPT</b><i data-icon="repeat"></i>换向导</span>
+        </button>
+        <p class="js-only" role="status" aria-atomic="true">选个地标，我来带路。</p>
+        <noscript>选择建筑，跳到对应作品。</noscript>
+        <button id="weather" class="round js-only" type="button" aria-label="暂停飘雪" aria-pressed="false">
+          <i data-icon="pause"></i><i data-icon="play"></i>
+        </button>
       </div>
     </section>
     <section id="work" aria-labelledby="work-heading">
@@ -105,7 +138,7 @@
         <article id="codex">
           <button class="poster" aria-label="预览 gpt-codex-client 的两种响应方式" aria-haspopup="dialog" type="button" disabled>
             <span class="visual client">
-              <img src="./assets/art/codex.webp" alt="gpt-codex-client 项目标志与流动的像素" width="1672" height="941" decoding="async">
+              <img src="./assets/art/codex.webp" alt="gpt-codex-client 项目标志与流动的像素" width="1672" height="941" loading="lazy" decoding="async">
             </span>
             <span class="glass js-only" data-pill><i class="ink" data-icon="expand"></i><span class="ink">预览</span></span>
           </button>
@@ -144,7 +177,7 @@
         <article id="sight">
           <button class="poster" aria-label="预览 SightTalk-AI 视觉对话" aria-haspopup="dialog" type="button" disabled>
             <span class="visual mountain">
-              <img src="./assets/art/mountains.webp" alt="雪山日出和语音对话的声波示意" width="1586" height="992" decoding="async">
+              <img src="./assets/art/mountains.webp" alt="雪山日出和语音对话的声波示意" width="1586" height="992" loading="lazy" decoding="async">
               <span class="voice" aria-hidden="true"></span>
             </span>
             <span class="glass js-only" data-pill><i class="ink" data-icon="expand"></i><span class="ink">预览</span></span>
