@@ -1,0 +1,78 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'HC-Zhou/hc-zhou.github.io' && github.ref == 'refs/heads/main' && !github.event.deleted
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      # Switch Pages to GitHub Actions before the first push to main.
+      # This check cannot stop a separate legacy branch deployment.
+      - name: Verify main and the Pages source before building
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/main ]]
+          if ! gh api --method GET "repos/$GITHUB_REPOSITORY/pages" | jq -se 'length == 1 and .[0].build_type == "workflow"' >/dev/null; then
+            echo "::error::Could not confirm GitHub Actions as the Pages source. Check Settings → Pages."
+            exit 1
+          fi
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: false
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - name: Verify the built site
+        run: |
+          test -f dist/index.html
+          test -s dist/index.html
+          symlink="$(find dist -type l -print -quit)"
+          test -z "$symlink"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/
+
+  deploy:
+    needs: build
+    if: github.repository == 'HC-Zhou/hc-zhou.github.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Recheck the Pages source before deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! gh api --method GET "repos/$GITHUB_REPOSITORY/pages" | jq -se 'length == 1 and .[0].build_type == "workflow"' >/dev/null; then
+            echo "::error::Could not confirm GitHub Actions as the Pages source. Check Settings → Pages."
+            exit 1
+          fi
+      - id: deployment
+        uses: actions/deploy-pages@v4
