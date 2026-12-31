@@ -1,0 +1,54 @@
+---
+import lettering from "../assets/hc-zhou.webp";
+import { siteName } from "../lib/content";
+---
+
+<h1 id="name" lang="en">
+  {siteName === "HC-ZHOU" ? (
+    <span class="rainbow-name" style={`--mask: url("${lettering.src}")`}>
+      <span class="letters">{siteName}</span>
+      <img src={lettering.src} width={lettering.width} height={lettering.height}
+        alt="" fetchpriority="high" decoding="sync" draggable="false" />
+    </span>
+  ) : siteName}
+</h1>
+
+<style>
+  h1 { line-height: 1; letter-spacing: -.04em; font-size: clamp(36px, 9vw, 78px) }
+  .rainbow-name {
+    display: block;
+    position: relative;
+    width: var(--name-width);
+    max-width: 100%;
+    filter: drop-shadow(0 4px 5px #18215519);
+  }
+  .letters {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  img { width: 100%; height: auto; display: block }
+  .rainbow-name::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    -webkit-mask: var(--mask) center / contain no-repeat;
+    mask: var(--mask) center / contain no-repeat;
+    background: linear-gradient(108deg, transparent 43%, #fff9 50%, transparent 57%) 100% 50% / 250% 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rainbow-name:hover::after, .rainbow-name:active::after {
+      transition: background-position .94s var(--ease);
+      background-position-x: 0%;
+    }
+  }
+  @media (forced-colors: active) {
+    .rainbow-name { display: contents }
+    .letters { position: static; clip-path: none }
+    .rainbow-name::after, img { display: none }
+  }
+</style>

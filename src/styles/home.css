@@ -1,17 +1,3 @@
-:root {
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --usable-height: calc(100svh - var(--safe-top) - var(--safe-bottom));
-  /* The theme button extends 12px into the gutter. */
-  --safe-gutter: max(var(--gutter), calc(12px + env(safe-area-inset-left, 0px)),
-    calc(12px + env(safe-area-inset-right, 0px)));
-}
-
-.shell {
-  width: min(1080px, 100% - 2 * var(--safe-gutter));
-  margin-inline: auto;
-}
-
 .skip {
   position: fixed;
   z-index: 5;
@@ -22,27 +8,13 @@
 }
 
 .skip:not(:focus) { transform: translateY(calc(-150% - var(--safe-top))) }
-.topbar {
-  position: fixed;
-  z-index: 4;
-  inset: 0 0 auto;
-  padding-top: var(--safe-top);
-  transition: background .25s;
-}
 
-.topbar.scrolled {
-  background: color-mix(in srgb, var(--paper) 82%, transparent);
-  backdrop-filter: blur(18px);
-}
-
-.topbar .shell, .section-title, footer {
+.section-title, footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-
-.topbar .shell { height: 78px }
-.topbar a, nav, .theme:not([hidden]), .jump, .section-title a, footer a {
+.jump, .section-title a, footer a {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -51,39 +23,9 @@
   text-decoration: none;
 }
 
-.brand { font-size: 16px; font-weight: 550; letter-spacing: -.035em }
-nav {
-  color: var(--secondary);
-  gap: 8px;
-  font-size: 14px;
-  margin-right: -12px;
-}
-.locale, .theme { min-width: 44px; font-size: 13px }
-.github { margin-right: 5px; letter-spacing: -.02em }
-.github::after {
-  content: "";
-  width: 1px;
-  height: 14px;
-  margin-left: 15px;
-  background: var(--line);
-}
-.moon, [data-theme="light"] .sun { display: none }
-[data-theme="light"] .moon { display: initial }
-.theme svg { transition: transform .4s var(--ease) }
-.arrow {
-  display: inline-block;
-  position: relative;
-  width: .75em;
-  height: .75em;
-  transition: transform .25s var(--ease);
-}
-.arrow::before, .arrow::after { content: ""; position: absolute; top: 0; right: 0 }
-.arrow::before { width: 88%; height: 88%; border-top: 1.4px solid; border-right: 1.4px solid }
-.arrow::after { width: 133%; height: 1.4px; background: currentColor; transform-origin: right; transform: rotate(-45deg) }
-
 .hero {
-  --hero-top: 92px;
-  --hero-bottom: 106px;
+  --hero-top: 82px;
+  --hero-bottom: 112px;
   min-height: 100svh;
   min-height: 100dvh;
   position: relative;
@@ -94,7 +36,7 @@ nav {
   text-align: center;
   padding: calc(var(--hero-top) + var(--safe-top)) var(--safe-gutter)
     calc(var(--hero-bottom) + var(--safe-bottom));
-  gap: clamp(32px, 6svh, 68px);
+  gap: clamp(20px, 4svh, 46px);
   isolation: isolate;
 }
 
@@ -108,7 +50,7 @@ nav {
 }
 
 .portrait {
-  width: min(292px, 32svh, 62vw);
+  width: min(292px, var(--usable-height) * .307, 62vw);
   touch-action: pan-y pinch-zoom;
   user-select: none;
 }
@@ -121,21 +63,29 @@ nav {
 }
 @keyframes show-still { from { opacity: 0 } }
 .portrait:enabled img { visibility: hidden }
-.intro { position: relative }
+.intro {
+  --name-width: min(588px, 63svh, 78vw);
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  position: relative;
+}
+.intro h1 { max-width: 100% }
 .role {
-  margin-top: 21px;
-  font-size: 14px;
+  margin-top: clamp(12px, 1.9svh, 22px);
+  font-size: 16px;
   line-height: 1.5;
-  color: var(--muted);
+  color: var(--secondary);
   letter-spacing: .005em;
 }
 .bio {
-  margin-top: 6px;
-  font-size: 16px;
-  line-height: 1.7;
-  color: var(--secondary);
+  margin-top: 4px;
+  font: 400 19px/1.5 var(--reading);
+  color: var(--ink);
   text-wrap: balance;
 }
+.intro .badges { margin-top: 5px }
 .jump {
   position: absolute;
   bottom: max(18px, 4svh);
@@ -170,44 +120,47 @@ footer { padding-block: 22px; border-block-start: 1px solid var(--line) }
 footer .arrow { transform: rotate(-45deg) }
 
 @media (hover: hover) {
-  nav :is(a, button):hover, .jump:hover, .section-title a:hover, footer a:hover { color: var(--ink) }
+  .jump:hover, .section-title a:hover, footer a:hover { color: var(--ink) }
   .project:hover :is(h3, .arrow) { color: var(--accent) }
-  .project:hover .arrow, .github:hover .arrow, .section-title a:hover .arrow { transform: translate(2px, -2px) }
-  .theme:hover svg { transform: rotate(24deg) }
+  .project:hover .arrow, .section-title a:hover .arrow { transform: translate(2px, -2px) }
   .jump:hover svg { transform: translateY(3px) }
 }
 
 @media (max-width: 760px) {
-  .topbar .shell { height: 64px }
-  .brand { font-size: 15px; gap: 7px }
-  .brand img { width: 28px; height: 28px }
-  nav { gap: 1px; font-size: 13px }
-  .github::after { margin-left: 6px }
   .portrait { width: min(60vw, var(--usable-height) * .3) }
-  .hero { gap: clamp(32px, 5.5svh, 52px) }
-  .role { font-size: 13px; margin-top: 17px }
-  .bio { font-size: 14px; max-width: 26em }
+  .hero { --hero-top: 72px; --hero-bottom: 104px }
+  .intro { --name-width: min(564px, 65svh, 100vw - 2 * var(--safe-gutter)) }
+  .role { font-size: 15px; margin-top: 15px }
+  .bio { font-size: clamp(14px, 3.82vw, 16px); max-width: 26em }
   .project { grid-template-columns: 36px 1fr 20px; row-gap: 9px; padding-block: 26px }
   .detail { grid-area: 2 / 2 / 3 / 4; font-size: 14px; padding-right: 0 }
   .section-title { margin-bottom: 15px }
   .section-title a, footer { font-size: 13px }
 }
 
-@media (max-height: 630px) {
-  .hero { --hero-top: 78px; --hero-bottom: 76px; gap: 24px }
-  .portrait { width: min(60vw, var(--usable-height) * .3); min-width: 136px }
+@media (max-height: 755px) {
+  .hero { --hero-bottom: 96px; gap: 3.2svh }
+  .portrait { width: min(60vw, var(--usable-height) * .287) }
+  .intro .badges { margin-top: 0 }
+  .role { margin-top: 12px }
   .jump { bottom: 10px }
+}
+@media (max-height: 660px) {
+  .hero { --hero-top: 70px; --hero-bottom: 72px; gap: 3.1svh }
+  .portrait { width: clamp(80px, (var(--usable-height) - 300px) * .55, 56vw) }
+  .role { margin-top: 9px; font-size: 14px }
+  .bio { margin-top: 2px; font-size: 15px; line-height: 1.4 }
 }
 
 @media (pointer: coarse) and (max-height: 500px) {
-  .topbar .shell { height: 52px }
-  .hero { --hero-top: 56px; gap: 4vw }
-  .portrait { min-width: 0; width: calc(var(--usable-height) * .27) }
+  .hero { --hero-top: 56px; gap: 12px }
+  .portrait { width: max(80px, (var(--usable-height) - 308px) * .65) }
   .role { font-size: 13px; margin-top: 12px }
   .bio { font-size: 14px; line-height: 1.45; max-width: 24em }
 
   @media (orientation: landscape) {
-    .hero { flex-direction: row }
+    .hero { flex-direction: row; gap: 4vw }
+    .intro { --name-width: clamp(236px, (var(--usable-height) - 236px) * 5.2, 48vw) }
     .portrait {
       width: clamp(80px, (var(--usable-height) - var(--hero-top) - var(--hero-bottom)) * .73, 24vw);
     }

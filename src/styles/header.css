@@ -1,0 +1,152 @@
+.topbar {
+  position: fixed;
+  z-index: 4;
+  inset: 0 0 auto;
+  padding-top: var(--safe-top);
+  transition: background .25s;
+}
+.topbar.scrolled {
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  backdrop-filter: blur(18px);
+}
+.topbar .shell {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 78px;
+}
+.topbar a, .theme:not([hidden]), .site-menu summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  text-decoration: none;
+}
+.brand { font-size: 17px; font-weight: 600; letter-spacing: -.035em; white-space: nowrap }
+
+.topbar nav {
+  --pane: #131a3070;
+  --edge: #ffffff3d;
+  --over: #ffffff20;
+  --panel: #131924ed;
+  display: flex;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 30px;
+  font-size: 14px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+[data-theme="light"] .topbar nav {
+  --pane: #ffffff48;
+  --edge: #ffffffa3;
+  --over: #ffffff78;
+  --panel: #f8fbffef;
+}
+.topbar nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--pane);
+  border: 1px solid var(--edge);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  backdrop-filter: blur(16px) saturate(135%);
+  box-shadow: 0 3px 12px #1025440b, inset 0 1px 2px var(--edge), 0 0 0 .5px #12254218;
+}
+.topbar nav > a, .site-menu summary, .theme {
+  min-width: 44px;
+  padding-inline: 14px;
+  border-radius: 24px;
+  transition: background-color .2s var(--ease);
+  outline-offset: -2px;
+}
+.topbar nav svg { width: 19px; height: 19px; flex-shrink: 0 }
+.topbar .github svg, .topbar .theme svg { width: 21px; height: 21px }
+.topbar .theme { padding: 0 }
+.theme svg { transition: transform .35s var(--ease) }
+.moon, [data-theme="light"] .sun, .translate { display: none }
+[data-theme="light"] .moon { display: block }
+.site-menu summary {
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.site-menu summary::-webkit-details-marker { display: none }
+.topbar .chevron { width: 14px; height: 14px; transition: transform .2s var(--ease) }
+.site-menu[open] .chevron { transform: rotate(180deg) }
+.site-menu[open] summary, .topbar nav :is(a, button, summary):active { background: var(--over) }
+.site-links {
+  display: grid;
+  position: absolute;
+  inset: calc(100% + 7px) auto auto 0;
+  width: 218px;
+  max-height: calc(var(--usable-height) - 92px);
+  overflow-y: auto;
+  padding: 6px;
+  gap: 3px;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
+  box-shadow: 0 12px 36px #020e281c, 0 2px 6px #020e280d;
+  transform-origin: 30px top;
+  animation: reveal-menu .28s cubic-bezier(.2, 1.35, .35, 1);
+}
+@keyframes reveal-menu {
+  from { opacity: 0; transform: translateY(-6px) scale(.96, .86) }
+}
+.site-links a {
+  justify-content: flex-start;
+  gap: 12px;
+  padding-inline: 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  outline-offset: -2px;
+}
+.site-links a[aria-current] { background: color-mix(in srgb, var(--ink) 7%, transparent) }
+.site-links .check { width: 16px; height: 16px; margin-left: auto }
+.site-links a:focus-visible { background: var(--line) }
+
+@media (hover: hover) {
+  .topbar nav > :is(a, button):hover, .site-menu summary:hover { background: var(--over) }
+  .theme:hover svg { transform: rotate(22deg) }
+  .site-links a:hover { background: color-mix(in srgb, var(--ink) 12%, transparent) }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .topbar nav::before, .site-links { background: var(--paper); border-color: var(--line) }
+}
+
+@media (max-width: 760px) {
+  .topbar .shell { height: 64px }
+  .brand { font-size: 15px; gap: 7px }
+  .brand img { width: 28px; height: 28px }
+  .topbar nav { font-size: 13px; padding: 2px; gap: 0 }
+  .topbar nav > a, .site-menu summary { padding-inline: 9px; gap: 6px }
+  .site-links { left: auto; right: 0 }
+}
+@media (max-width: 585px) {
+  .topbar .chevron, .site-menu summary span, .github span { display: none }
+  .topbar nav svg { width: 20px; height: 20px }
+  .topbar nav { margin-right: -6px }
+}
+@media (max-width: 370px) {
+  .locale span, .globe { display: none }
+  .translate { display: block }
+  .brand { font-size: 14px; gap: 4px }
+}
+@media (max-width: 340px) {
+  .topbar .shell { width: calc(100% - 28px) }
+  .topbar nav { margin-right: 0 }
+}
+@media (pointer: coarse) and (max-height: 500px) {
+  .topbar .shell { height: 52px }
+  .topbar nav { padding: 1px }
+}

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="126" height="20" role="img" aria-label="Proudly Vibe Coded">
+  <title>Proudly Vibe Coded</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#ff2d78"/>
+    <stop offset="40%" stop-color="#ff8a00"/>
+    <stop offset="70%" stop-color="#ffb347"/>
+    <stop offset="100%" stop-color="#00e5ff"/>
+    </linearGradient>
+    <linearGradient id="shine" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2" result="blur">
+      </feGaussianBlur>
+      <feFlood flood-color="#ff6eb4" flood-opacity="0.5" result="color">
+      </feFlood>
+      <feComposite in="color" in2="blur" operator="in" result="shadow"/>
+      <feMerge>
+        <feMergeNode in="shadow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <clipPath id="r">
+    <rect width="126" height="20" rx="4" fill="#fff"/>
+  </clipPath>
+  <g clip-path="url(#r)" filter="url(#glow)">
+    <rect width="126" height="20" fill="url(#bg)"/>
+    <rect width="126" height="20" fill="url(#shine)"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
+    <text aria-hidden="true" x="630" y="160" fill="#000" fill-opacity=".25" transform="scale(.1)" textLength="1060">Proudly Vibe Coded</text>
+    <text x="630" y="150" transform="scale(.1)" fill="#fff" textLength="1060">Proudly Vibe Coded</text>
+  </g>
+</svg>

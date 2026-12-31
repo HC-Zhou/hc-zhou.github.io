@@ -1,24 +1,9 @@
 import { initBackground } from "./background";
+import { initHeader } from "./header";
 
 export function initHome() {
-  const root = document.documentElement;
-  const header = document.querySelector<HTMLElement>(".topbar")!;
-  const toggle = document.querySelector<HTMLButtonElement>(".theme")!;
   const hero = document.querySelector<HTMLElement>(".hero")!;
-  const updateBackground = initBackground(hero);
-  const updateBar = () => header.classList.toggle("scrolled", window.scrollY > 8);
-  updateBar();
-  window.addEventListener("scroll", updateBar, { passive: true });
-
-  toggle.hidden = false;
-  toggle.setAttribute("aria-pressed", String(root.dataset.theme === "light"));
-  toggle.addEventListener("click", () => {
-    const light = root.dataset.theme !== "light";
-    root.dataset.theme = light ? "light" : "dark";
-    updateBackground();
-    toggle.setAttribute("aria-pressed", String(light));
-    try { localStorage.setItem("hc-theme", root.dataset.theme); } catch {}
-  });
+  initHeader(initBackground(hero));
 
   const portrait = hero.querySelector<HTMLButtonElement>(".portrait")!;
   const image = portrait.querySelector("img")!;

@@ -33,7 +33,8 @@ export function initBackground(hero: HTMLElement) {
   const surface = context;
   const sample = sampler();
   const saved = read("scene");
-  let scene = (radios.find(r => r.value === saved) ?? radios[0]).value as Scene;
+  const initial = radios.find(r => r.value === saved) ?? radios.find(r => r.defaultChecked)!;
+  let scene = initial.value as Scene;
   let paused = read("paused") === "true";
   let day = root.dataset.theme === "light";
   let visible = true;

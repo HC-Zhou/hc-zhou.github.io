@@ -1,0 +1,22 @@
+<div class="badges" lang="en">
+  <a href="https://vibecoded.fyi/">
+    <img src="/badges/proudly-vibe-coded-plasma-mix.svg" alt="Proudly Vibe Coded - Plasma Mix" width="126" height="20" />
+  </a>
+  <a href="https://vibecoded.fyi/">
+    <img src="/badges/codex.svg" alt="Coded with Codex" width="165" height="20" />
+  </a>
+</div>
+
+<style>
+  .badges {
+    display: flex;
+    gap: 9px;
+    width: min(300px, 100vw - 16px);
+    align-items: center;
+  }
+  a { display: grid; align-items: center; min-width: 0; min-height: 44px }
+  img { display: block; max-width: 100%; height: auto; transition: transform .2s var(--ease) }
+  @media (hover: hover) {
+    a:hover img { transform: translateY(-2px) }
+  }
+</style>

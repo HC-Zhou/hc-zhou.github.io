@@ -23,9 +23,9 @@ const done = zh ? "完成" : "Done";
 <canvas class="wallpaper" aria-hidden="true" hidden></canvas>
 <div class="glass-dock" role="group" aria-label={zh ? "背景设置" : "Background controls"} hidden>
   <div class="scenes" role="radiogroup" aria-label={zh ? "选择背景" : "Select a background"}>
-    {scenes.map(({ id, name, path }, i) => (
+    {scenes.map(({ id, name, path }) => (
       <label data-tip={name}>
-        <input type="radio" name="background" value={id} aria-label={name} checked={i === 0} />
+        <input type="radio" name="background" value={id} aria-label={name} checked={id === "aurora"} />
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
       </label>
     ))}

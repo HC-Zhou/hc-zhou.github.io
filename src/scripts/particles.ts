@@ -2,7 +2,6 @@ import {
   BufferAttribute, BufferGeometry, DynamicDrawUsage, OrthographicCamera,
   Points, Scene, ShaderMaterial, WebGLRenderer,
 } from "three";
-import { addWordmark } from "./threads/wordmark";
 
 // The fallback image also supplies the silhouette and colours of the point cloud.
 function sample(image: HTMLImageElement, width: number) {
@@ -135,15 +134,12 @@ export function animatePortrait(
   cloud.frustumCulled = false;
   scene.add(cloud);
   const controller = new AbortController();
-  const title = hero.querySelector<HTMLElement>("#name")!;
-  const mark = addWordmark(scene, title, uniforms, controller.signal);
 
   // Align the orthographic camera with CSS pixels, including fractional pixel ratios.
   let width = 0, height = 0, cx = 0, cy = 0, scale = 1;
   const resize = () => {
     const rect = hero.getBoundingClientRect();
     const face = portrait.getBoundingClientRect();
-    mark?.resize(rect);
     width = rect.width;
     height = rect.height;
     scale = face.width;
@@ -160,7 +156,7 @@ export function animatePortrait(
   const observer = new ResizeObserver(resize);
   observer.observe(hero);
   observer.observe(portrait);
-  observer.observe(title);
+  observer.observe(hero.querySelector(".intro")!);
   resize();
 
   const options = { passive: true, signal: controller.signal };
@@ -193,7 +189,6 @@ export function animatePortrait(
     const bob = Math.sin(time * 1.38) * 2.4;
     pointer.strength *= Math.exp(-3.5 * dt);
     uniforms.time.value = time;
-    mark?.update(time);
     uniforms.light.value = document.documentElement.dataset.theme === "light";
     uniforms.opacity.value = Math.min(1, time * 3) * (1 - scroll);
 
@@ -249,7 +244,6 @@ export function animatePortrait(
     controller.abort();
     observer.disconnect();
     view.disconnect();
-    mark?.dispose();
     geometry.dispose();
     material.dispose();
     renderer.dispose();

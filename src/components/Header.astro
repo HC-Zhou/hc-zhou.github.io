@@ -1,0 +1,77 @@
+---
+import { copy, siteName, type Locale } from "../lib/content";
+import { github } from "../lib/links";
+import Apps from "../assets/nav/apps.svg";
+import Check from "../assets/nav/check.svg";
+import Chevron from "../assets/nav/chevron-down.svg";
+import GitHub from "../assets/nav/mark-github.svg";
+import Globe from "../assets/nav/globe.svg";
+import Home from "../assets/nav/home.svg";
+import Languages from "../assets/nav/languages.svg";
+import Moon from "../assets/nav/moon-star.svg";
+import Sun from "../assets/nav/sun.svg";
+import User from "../assets/nav/user-round.svg";
+import "../styles/header.css";
+
+const items = [
+  { id: "home", Icon: Home },
+  { id: "about", Icon: User },
+] as const;
+
+interface Props {
+  locale: Locale;
+  page: (typeof items)[number]["id"];
+}
+
+function paths(locale: Locale) {
+  const home = locale === "zh-CN" ? "/" : "/en/";
+  return { home, about: home + "about/" };
+}
+
+const { locale, page } = Astro.props;
+const t = copy[locale];
+const isZh = locale === "zh-CN";
+const other = isZh ? "en" : "zh-CN";
+const routes = paths(locale);
+---
+
+<header class="topbar">
+  <div class="shell">
+    <a class="brand" href={page === "home" ? "#home" : routes.home} aria-label={`${siteName} · ${t.home}`}>
+      <img src="/icons/icon-96.png" alt="" width="32" height="32" />
+      <span>{siteName}</span>
+    </a>
+    <nav aria-label={t.menu}>
+      <details class="site-menu">
+        <summary aria-label={t.menu}>
+          <Apps class="apps" aria-hidden="true" />
+          <span>{t.menu}</span>
+          <Chevron class="chevron" aria-hidden="true" />
+        </summary>
+        <div class="site-links">
+          {items.map(({ id, Icon }) => (
+            <a href={routes[id]} aria-current={page === id ? "page" : undefined}>
+              <Icon aria-hidden="true" />
+              {t[id]}
+              {page === id && <Check class="check" aria-hidden="true" />}
+            </a>
+          ))}
+        </div>
+      </details>
+      <a class="github" href={github} rel="me" lang="en" aria-label="GitHub" title="GitHub">
+        <GitHub fill="currentColor" aria-hidden="true" />
+        <span>GitHub</span>
+      </a>
+      <a class="locale" href={paths(other)[page]} hreflang={other} lang={other}
+        aria-label={isZh ? "English" : "中文"} title={isZh ? "English" : "中文"}>
+        <Globe class="globe" aria-hidden="true" />
+        <Languages class="translate" aria-hidden="true" />
+        <span>{isZh ? "EN" : "中文"}</span>
+      </a>
+      <button class="theme" type="button" aria-label={t.theme} aria-pressed="true" hidden>
+        <Sun class="sun" aria-hidden="true" />
+        <Moon class="moon" aria-hidden="true" />
+      </button>
+    </nav>
+  </div>
+</header>

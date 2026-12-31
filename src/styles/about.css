@@ -1,0 +1,116 @@
+.profile {
+  display: grid;
+  min-height: 100svh;
+  min-height: 100dvh;
+  padding-block: calc(112px + var(--safe-top)) calc(64px + var(--safe-bottom));
+  grid-template-columns: 48% 48%;
+  justify-content: space-between;
+  align-content: center;
+}
+
+.salutation { --name-width: min(455px, 95%); align-self: end }
+.salutation p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--secondary);
+  font-weight: 500;
+  font-size: clamp(17px, 1.6vw, 21px);
+}
+.salutation p::before { content: ""; width: 32px; height: 2px; background: var(--accent) }
+.salutation h1 { margin: 22px 0 30px }
+.profile-copy p { font-family: var(--reading) }
+.profile-bio {
+  font-size: clamp(17px, 1.55vw, 20px);
+  line-height: 1.75;
+  text-wrap: balance;
+  margin-bottom: clamp(24px, 4vh, 40px);
+}
+.profile-copy section {
+  display: flex;
+  gap: 18px;
+  padding-block: clamp(18px, 2.6vh, 26px);
+  border-top: 1px solid var(--line);
+}
+.profile-copy svg { color: var(--accent); flex-shrink: 0 }
+.profile-copy h2 { font-size: 18px; line-height: 24px; letter-spacing: -.015em; font-weight: 600 }
+.profile-copy section p {
+  margin-top: 7px;
+  color: var(--secondary);
+  font-size: 16px;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+.profile-copy > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 10px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .profile-copy > a:hover { text-decoration: underline }
+  .profile-copy > a:hover .arrow { transform: translate(2px, -2px) }
+}
+
+.profile-art {
+  grid-area: 1 / 2 / 3;
+  align-self: center;
+  position: relative;
+  aspect-ratio: 1;
+  color: var(--accent);
+  animation: portrait-in .55s var(--ease) backwards;
+}
+@keyframes portrait-in { from { opacity: 0; transform: translateY(10px) } }
+.orbit { display: block; width: 100% }
+.profile-disc {
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff4 1px, transparent 1.3px) center / 13px 13px,
+    linear-gradient(150deg, #1b2f5d 15%, #628ad4 63%, #abb8fb);
+}
+[data-theme="light"] .profile-disc {
+  background: radial-gradient(circle, #fff9 1px, transparent 1.3px) center / 13px 13px,
+    linear-gradient(150deg, #c8dfff 15%, #a0c2fa 63%, #858be3);
+}
+/* Let the hair extend above the disc while clipping the sleeves to its edge. */
+.profile-cutout {
+  position: absolute;
+  inset: -15% 0 0;
+  border-radius: 0 50% 50% 50% / 0 56.52% 43.48% 43.48%;
+  overflow: hidden;
+}
+.profile-cutout img {
+  position: absolute;
+  width: 85%;
+  height: auto;
+  top: 4%;
+  right: 0;
+}
+
+@media (max-width: 800px) {
+  .profile {
+    max-width: 560px;
+    grid-template-columns: minmax(0, 1fr) 38%;
+    align-items: center;
+    padding-block: calc(88px + var(--safe-top)) calc(36px + var(--safe-bottom));
+  }
+  .profile-art { grid-area: 1 / 2; margin-right: -4% }
+  .salutation { --name-width: 96%; align-self: center }
+  .salutation p { font-size: 15px; gap: 8px }
+  .salutation p::before { width: 20px }
+  .salutation h1 { margin-block: 14px 8px }
+  .profile-copy { grid-column: 1 / -1; margin-top: 20px }
+  .profile-copy section { gap: 14px }
+  .profile-copy section p { font-size: 15px }
+  .profile-copy h2 { font-size: 17px }
+  .profile-copy > a { margin-top: 4px }
+}
+@media (max-width: 343px) {
+  .profile-copy .badges { margin-inline: -12px }
+}
