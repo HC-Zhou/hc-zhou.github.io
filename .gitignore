@@ -1,0 +1,13 @@
+# Dependencies and generated files
+node_modules/
+/.astro/
+/dist/
+
+# Local configuration and temporary files
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+/.work/
+/output/

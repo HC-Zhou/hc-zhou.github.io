@@ -1,0 +1,56 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  color: light-dark(#1c1d20, #faf9f6);
+  background: light-dark(#faf9f6, #1c1d20);
+  --accent: light-dark(#3056cc, #92aeff);
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: 1.5rem;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 14vw, 6rem);
+  letter-spacing: -0.065em;
+  line-height: 1.1;
+}
+
+h1::after {
+  content: "";
+  display: inline-block;
+  width: 0.13em;
+  height: 0.13em;
+  margin-left: 0.07em;
+  background: var(--accent);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  padding: 0.75rem;
+  text-underline-offset: 0.3em;
+}
+
+a:hover,
+a:focus-visible {
+  color: var(--accent);
+}
+
+a:focus-visible {
+  outline: 2px solid;
+}
