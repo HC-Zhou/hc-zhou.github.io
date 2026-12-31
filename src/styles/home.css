@@ -1,22 +1,32 @@
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --usable-height: calc(100svh - var(--safe-top) - var(--safe-bottom));
+  /* The theme button extends 12px into the gutter. */
+  --safe-gutter: max(var(--gutter), calc(12px + env(safe-area-inset-left, 0px)),
+    calc(12px + env(safe-area-inset-right, 0px)));
+}
+
 .shell {
-  width: min(1080px, 100% - 2 * var(--gutter));
+  width: min(1080px, 100% - 2 * var(--safe-gutter));
   margin-inline: auto;
 }
 
 .skip {
   position: fixed;
   z-index: 5;
-  top: 10px;
-  left: var(--gutter);
+  top: calc(10px + var(--safe-top));
+  left: var(--safe-gutter);
   background: var(--paper);
   padding: 12px;
 }
 
-.skip:not(:focus) { transform: translateY(-150%) }
+.skip:not(:focus) { transform: translateY(calc(-150% - var(--safe-top))) }
 .topbar {
   position: fixed;
   z-index: 4;
   inset: 0 0 auto;
+  padding-top: var(--safe-top);
   transition: background .25s;
 }
 
@@ -72,14 +82,18 @@ nav {
 .arrow::after { width: 133%; height: 1.4px; background: currentColor; transform-origin: right; transform: rotate(-45deg) }
 
 .hero {
+  --hero-top: 92px;
+  --hero-bottom: 106px;
   min-height: 100svh;
+  min-height: 100dvh;
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   text-align: center;
-  padding: 92px var(--gutter) 106px;
+  padding: calc(var(--hero-top) + var(--safe-top)) var(--safe-gutter)
+    calc(var(--hero-bottom) + var(--safe-bottom));
   gap: clamp(32px, 6svh, 68px);
   isolation: isolate;
 }
@@ -169,7 +183,7 @@ footer .arrow { transform: rotate(-45deg) }
   .brand img { width: 28px; height: 28px }
   nav { gap: 1px; font-size: 13px }
   .github::after { margin-left: 6px }
-  .portrait { width: min(60vw, 30svh) }
+  .portrait { width: min(60vw, var(--usable-height) * .3) }
   .hero { gap: clamp(32px, 5.5svh, 52px) }
   .role { font-size: 13px; margin-top: 17px }
   .bio { font-size: 14px; max-width: 26em }
@@ -180,7 +194,22 @@ footer .arrow { transform: rotate(-45deg) }
 }
 
 @media (max-height: 630px) {
-  .hero { padding-block: 78px 76px; gap: 24px }
-  .portrait { width: min(60vw, 30svh); min-width: 136px }
+  .hero { --hero-top: 78px; --hero-bottom: 76px; gap: 24px }
+  .portrait { width: min(60vw, var(--usable-height) * .3); min-width: 136px }
   .jump { bottom: 10px }
+}
+
+@media (pointer: coarse) and (max-height: 500px) {
+  .topbar .shell { height: 52px }
+  .hero { --hero-top: 56px; gap: 4vw }
+  .portrait { min-width: 0; width: calc(var(--usable-height) * .27) }
+  .role { font-size: 13px; margin-top: 12px }
+  .bio { font-size: 14px; line-height: 1.45; max-width: 24em }
+
+  @media (orientation: landscape) {
+    .hero { flex-direction: row }
+    .portrait {
+      width: clamp(80px, (var(--usable-height) - var(--hero-top) - var(--hero-bottom)) * .73, 24vw);
+    }
+  }
 }

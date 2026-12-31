@@ -8,6 +8,42 @@
   pointer-events: none;
 }
 
+@property --scene-top { syntax: "<color>"; inherits: true; initial-value: transparent }
+@property --scene-bottom { syntax: "<color>"; inherits: true; initial-value: transparent }
+
+@media (pointer: coarse) {
+  :root[data-scene] {
+    --scene-top: var(--paper);
+    --scene-bottom: var(--paper);
+    /* Match the canvas smoothstep crossfade. */
+    transition: --scene-top var(--scene-fade, 0ms) cubic-bezier(.333, 0, .667, 1),
+      --scene-bottom var(--scene-fade, 0ms) cubic-bezier(.333, 0, .667, 1);
+  }
+  :root[data-scene], :root[data-scene] body { background-color: var(--scene-top) }
+  @supports (-webkit-touch-callout: none) {
+    /* Let Safari read the sky from the page. The bottom toolbar needs a
+       real fixed element at the edge; a pseudo-element leaves it sky-colored. */
+    .topbar:not(.scrolled) { position: absolute }
+    .toolbar-tint {
+      position: fixed;
+      inset: auto 0 -6px;
+      height: 12px;
+      z-index: 1;
+      background-color: var(--scene-bottom);
+      pointer-events: none;
+    }
+    .hero:only-child::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(var(--scene-top), transparent 10%,
+        transparent 90%, var(--scene-bottom) calc(100% - 6px));
+      pointer-events: none;
+    }
+  }
+}
+
 /* The central part of each landscape stays quiet behind the portrait. */
 :root[data-scene]:not([data-scene="plain"]) {
   --ink: #fff;
@@ -33,6 +69,7 @@
 @property --glass-color { syntax: "<color>"; inherits: true; initial-value: white }
 
 .glass-dock {
+  --dock-gap: clamp(18px, 4.4svh, 52px);
   --glass-color: white;
   --glass-ink: #10172b;
   --shine: .95;
@@ -67,7 +104,7 @@
   position: absolute;
   z-index: 2;
   inset-inline: 0;
-  bottom: max(env(safe-area-inset-bottom), clamp(18px, 4.4svh, 52px));
+  bottom: calc(var(--safe-bottom) + var(--dock-gap));
   margin-inline: auto;
   align-items: center;
   width: calc(6 * var(--key) + 22px);
@@ -229,7 +266,7 @@
   .glass-dock:not(:has(:focus-visible)) [data-tip]:hover:not(:disabled):not(:has(:checked)) { background: var(--over) }
 }
 @media (max-height: 660px) {
-  .glass-dock:not([hidden]) { bottom: max(10px, env(safe-area-inset-bottom)) }
+  .glass-dock { --dock-gap: 10px }
 }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   .glass-dock:not([hidden]) {

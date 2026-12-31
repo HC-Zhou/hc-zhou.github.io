@@ -2,6 +2,8 @@ import { adapt, pickInk, sampler, tintFloor } from "./glasswork/adapt.js";
 import { liquidGlass } from "./glasswork/lens.js";
 import { paint, type Scene } from "./landscapes";
 
+const fadeDuration = 520;
+
 function read(key: string) {
   try { return localStorage.getItem("hc-" + key); } catch { return null; }
 }
@@ -22,6 +24,8 @@ export function initBackground(hero: HTMLElement) {
   const range = slider.querySelector("input")!;
   const amount = slider.querySelector("output")!;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const touch = matchMedia("(pointer: coarse)");
+  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
   const opaque = matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
   const forced = matchMedia("(forced-colors: active)");
   const context = canvas.getContext("2d", { alpha: false });
@@ -51,10 +55,24 @@ export function initBackground(hero: HTMLElement) {
   }
 
   function tone() {
-    if (opaque.matches) return;
+    // Keep Safari's bars steady while the waves move.
+    const edges = touch.matches && sampled === -Infinity;
+    if (opaque.matches && !edges) return;
     const stage = canvas.getBoundingClientRect();
-    const box = dock.getBoundingClientRect();
     if (!sample.capture(canvas, stage.width, stage.height)) return;
+    if (edges) {
+      const colorAt = (y: number) => {
+        const edge = sample.sample({ x: 0, y, w: stage.width, h: 1 })!;
+        return `rgb(${edge.color.map(Math.round).join(",")})`;
+      };
+      const top = colorAt(0);
+      root.style.setProperty("--scene-fade", previous ? `${fadeDuration}ms` : "0ms");
+      root.style.setProperty("--scene-top", top);
+      root.style.setProperty("--scene-bottom", colorAt(stage.height - 1));
+      themeColor.content = top;
+    }
+    if (opaque.matches) return;
+    const box = dock.getBoundingClientRect();
     const patch = sample.sample({
       x: box.left - stage.left, y: box.top - stage.top, w: box.width, h: box.height,
     });
@@ -81,7 +99,12 @@ export function initBackground(hero: HTMLElement) {
     last = now;
     paint(surface, scene, time, day);
     if (previous) {
-      const u = Math.min(1, Math.max(0, (now - fadeStart) / 520));
+      // Read the destination colors before compositing the outgoing frame.
+      if (touch.matches && sampled === -Infinity) {
+        tone();
+        sampled = now;
+      }
+      const u = Math.min(1, Math.max(0, (now - fadeStart) / fadeDuration));
       surface.globalAlpha = 1 - u * u * (3 - 2 * u);
       surface.drawImage(previous, 0, 0, canvas.width, canvas.height);
       surface.globalAlpha = 1;
