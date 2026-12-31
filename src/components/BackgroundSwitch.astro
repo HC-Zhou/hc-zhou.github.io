@@ -1,0 +1,51 @@
+---
+import type { Locale } from "../lib/content";
+import "../styles/glass.css";
+
+interface Props { locale: Locale }
+const zh = Astro.props.locale === "zh-CN";
+const scenes = [
+  { id: "waves", name: zh ? "蓝色层浪" : "Blue waves",
+    path: "M2 6q2.5-3 5 0t5 0 5 0 5 0M2 12q2.5-3 5 0t5 0 5 0 5 0M2 18q2.5-3 5 0t5 0 5 0 5 0" },
+  { id: "aurora", name: zh ? "极光" : "Aurora",
+    path: "M2 14V9m4 8V5m4 15V9m4 8V6m4 7V3m4 7V6" },
+  { id: "sunset", name: zh ? "晚霞" : "Sunset",
+    path: "M2 16h20M6 20h12M6 16a6 6 0 1 1 12 0M12 3v3m-9 1 2 2m16-2-2 2" },
+  { id: "plain", name: zh ? "简洁" : "Minimal",
+    path: "M10 3c.9 6.2 2.8 8.1 9 9-6.2.9-8.1 2.8-9 9-.9-6.2-2.8-8.1-9-9 6.2-.9 8.1-2.8 9-9ZM19 2v6m-3-3h6" },
+];
+const play = zh ? "播放背景动画" : "Play background";
+const pause = zh ? "暂停背景动画" : "Pause background";
+const adjust = zh ? "玻璃染色" : "Glass tint";
+const done = zh ? "完成" : "Done";
+---
+
+<canvas class="wallpaper" aria-hidden="true" hidden></canvas>
+<div class="glass-dock" role="group" aria-label={zh ? "背景设置" : "Background controls"} hidden>
+  <div class="scenes" role="radiogroup" aria-label={zh ? "选择背景" : "Select a background"}>
+    {scenes.map(({ id, name, path }, i) => (
+      <label data-tip={name}>
+        <input type="radio" name="background" value={id} aria-label={name} checked={i === 0} />
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
+      </label>
+    ))}
+  </div>
+  <button type="button" class="motion" aria-label={pause} data-tip={pause} data-play={play} data-pause={pause}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="pause" d="M8.5 5v14m7-14v14" stroke-width="2.6" />
+      <path class="play" d="M7 5v14l12-7Z" fill="currentColor" />
+    </svg>
+  </button>
+  <div id="tint-control" hidden>
+    <label for="glass-tint">{zh ? "染色" : "Tint"}</label>
+    <input id="glass-tint" type="range" min="0" max="150" value="100" aria-label={adjust} />
+    <output for="glass-tint">100%</output>
+  </div>
+  <button type="button" class="tune" aria-expanded="false" aria-controls="tint-control"
+    aria-label={adjust} data-tip={adjust} data-adjust={adjust} data-done={done}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="sliders" d="M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Zm7 10a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z" />
+      <path class="done" d="m4 12 5 5L20 6" stroke-width="2.2" />
+    </svg>
+  </button>
+</div>

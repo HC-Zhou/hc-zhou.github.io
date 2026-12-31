@@ -1,7 +1,99 @@
 ---
-import { siteName } from "../lib/content";
+import Base from "../layouts/Base.astro";
+import BackgroundSwitch from "./BackgroundSwitch.astro";
+import ThreadName from "./ThreadName.astro";
+import { copy, projects, showProjects, siteName, type Locale } from "../lib/content";
 import { github } from "../lib/links";
+import { Image } from "astro:assets";
+import portrait from "../assets/portrait.png";
+import "../styles/home.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = copy[locale];
+const isZh = locale === "zh-CN";
+const other = isZh ? "en" : "zh-CN";
 ---
 
-<h1>{siteName}</h1>
-<a href={github}>GitHub <span aria-hidden="true">↗</span></a>
+<Base locale={locale} description={`${t.role} · ${t.intro}`}>
+  {showProjects && <a class="skip" href="#work">{t.skip}</a>}
+  <header class="topbar">
+    <div class="shell">
+      <a class="brand" href="#home" aria-label={`${siteName} · ${t.home}`}>
+        <img src="/icons/icon-96.png" alt="" width="32" height="32" />
+        {siteName}
+      </a>
+      <nav>
+        <a class="github" href={github} rel="me" lang="en">GitHub <span class="arrow" aria-hidden="true"></span></a>
+        <a class="locale" href={isZh ? "/en/" : "/"} hreflang={other} lang={other}
+          aria-label={isZh ? "English" : "中文"}>{isZh ? "EN" : "中文"}</a>
+        <button class="theme" type="button" aria-label={t.theme} aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <g class="sun">
+              <circle cx="12" cy="12" r="4.1" />
+              <path d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2M4.6 4.6 6 6M18 18l1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4" />
+            </g>
+            <path class="moon" d="M21 14.1A9.2 9.2 0 0 1 9.9 3a9.2 9.2 0 1 0 11.1 11.1Z" />
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero" id="home" aria-labelledby="name">
+      <canvas class="particles" aria-hidden="true" hidden></canvas>
+      <button class="portrait" disabled type="button" aria-label={t.portrait} data-action-label={t.scatter}>
+        <Image src={portrait} alt={t.portrait} width={720} format="webp" quality={94} priority />
+      </button>
+      <div class="intro">
+        <ThreadName />
+        <p class="role">{t.role}</p>
+        <p class="bio">{t.intro}</p>
+      </div>
+      <BackgroundSwitch locale={locale} />
+      {showProjects && (
+        <a class="jump" href="#work">
+          {t.work}
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 1.5v12m-5-5L8 14l5-5.5" />
+          </svg>
+        </a>
+      )}
+    </section>
+
+    {showProjects && (
+      <section class="shell work" id="work" aria-labelledby="work-title">
+        <div class="section-title">
+          <h2 id="work-title">{t.work}</h2>
+          <a href={github + "?tab=repositories"}>{t.more}<span class="arrow" aria-hidden="true"></span></a>
+        </div>
+        <ol>
+          {projects.map((project, i) => (
+            <li>
+              <a class="project" href={`${github}/${project.name}`}>
+                <span class="index" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <h3 lang="en">{project.name}</h3>
+                <span class="detail">{project[locale]}</span>
+                <span class="arrow" aria-hidden="true"></span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+  </main>
+  {showProjects && (
+    <footer class="shell">
+      <span>© {new Date().getFullYear()} {siteName}</span>
+      <a href="#home">{t.top}<span class="arrow" aria-hidden="true"></span></a>
+    </footer>
+  )}
+</Base>
+
+<script>
+  import { initHome } from "../scripts/home";
+  initHome();
+</script>

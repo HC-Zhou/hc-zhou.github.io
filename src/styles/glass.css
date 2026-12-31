@@ -1,0 +1,248 @@
+/* The background is below the particles and the heading, inside the hero. */
+.wallpaper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  pointer-events: none;
+}
+
+/* The central part of each landscape stays quiet behind the portrait. */
+:root[data-scene]:not([data-scene="plain"]) {
+  --ink: #fff;
+  --secondary: #eef5ff;
+  --muted: #d4e1fa;
+  --line: #ffffff47;
+  --accent: #fff;
+}
+:root[data-theme="light"][data-scene]:not([data-scene="plain"]) {
+  --ink: #111d37;
+  --secondary: #172746;
+  --muted: #2b3855;
+  --line: #11234038;
+  --accent: #1b3772;
+}
+
+/* Based on Kubai087/glasswork (MIT). The wallpaper sampler sets the three
+   optical properties below. The tint multiplier belongs to the user. */
+@property --density { syntax: "<number>"; inherits: true; initial-value: .6 }
+@property --keep { syntax: "<number>"; inherits: true; initial-value: 1 }
+@property --floor { syntax: "<number>"; inherits: true; initial-value: 0 }
+@property --tint { syntax: "<number>"; inherits: true; initial-value: 1 }
+@property --glass-color { syntax: "<color>"; inherits: true; initial-value: white }
+
+.glass-dock {
+  --glass-color: white;
+  --glass-ink: #10172b;
+  --shine: .95;
+  --alpha: calc(.07 + .15 * var(--density));
+  --sat: 1.8;
+  --lift: .06;
+  --selection: #ffffffa3;
+  --over: #ffffff4a;
+  --shade: #08204f28;
+  --solid: #eef4ff;
+  --blend: multiply;
+}
+.glass-dock[data-kind="dark"] {
+  --glass-color: #161b2a;
+  --glass-ink: #f6faff;
+  --shine: .52;
+  --alpha: calc(.16 + .22 * var(--density));
+  --sat: 1.6;
+  --lift: -.2;
+  --selection: #ffffff31;
+  --over: #ffffff1a;
+  --shade: #01071c4d;
+  --solid: #1c2132;
+  --blend: plus-lighter;
+}
+.glass-dock:not([hidden]) {
+  --key: clamp(44px, 4vw, 50px);
+  --amount: clamp(var(--floor), calc(var(--alpha) * var(--tint)), .95);
+  --filter: blur(2px) saturate(calc(var(--sat) * var(--keep)))
+    brightness(calc(1 + var(--lift) * min(1, var(--tint))));
+  display: flex;
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  bottom: max(env(safe-area-inset-bottom), clamp(18px, 4.4svh, 52px));
+  margin-inline: auto;
+  align-items: center;
+  width: calc(6 * var(--key) + 22px);
+  padding: 6px;
+  border-radius: 999px;
+  corner-shape: round;
+  color: var(--glass-ink);
+  background:
+    radial-gradient(120% 170% at 0 0, rgb(255 255 255 / calc(.3 * var(--shine))), transparent 55%),
+    color-mix(in srgb, var(--glass-color) calc(100% * var(--amount)), transparent);
+  -webkit-backdrop-filter: var(--filter);
+  backdrop-filter: var(--filter) var(--glass-lens,);
+  box-shadow:
+    inset 1.5px 1.5px 1px -1px rgb(255 255 255 / var(--shine)),
+    inset -1.5px -1.5px 1px -1px rgb(255 255 255 / calc(.6 * var(--shine))),
+    inset 0 0 0 .5px rgb(255 255 255 / calc(.3 * var(--shine))),
+    inset 0 6px 8px -6px rgb(255 255 255 / calc(.52 * var(--shine))),
+    inset 0 -6px 8px -6px #0001, 0 0 0 .5px #0002, 0 6px 24px var(--shade);
+  transition: --tint .16s, --density .4s, --keep .4s;
+}
+.glass-dock .scenes:not([hidden]) {
+  position: relative;
+  display: flex;
+  margin-right: 10px;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.scenes::before, .scenes::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.scenes::after {
+  width: 1px;
+  height: 20px;
+  background: currentColor;
+  opacity: .23;
+  right: -5px;
+  top: 12px;
+}
+.scenes::before {
+  inset: 1px auto 1px 1px;
+  width: calc(var(--key) - 2px);
+  border-radius: 24px;
+  background: var(--selection);
+  box-shadow: inset .5px 1px 1px #fffc, inset -.5px -.5px 1px #fff5, 0 1px 7px #07234327;
+  transform: translateX(calc(var(--index) * var(--key)));
+  transition: transform .38s cubic-bezier(.26, 1.28, .46, 1);
+}
+.scenes[data-drag]::before {
+  transform: translateX(calc(var(--index) * var(--key))) scale(1.14, 1.035);
+  transition: none;
+  box-shadow: inset 1px 1px 2px #fffc, inset -1px -1px 2px #fff6, 0 3px 12px #111d3640;
+}
+.scenes[data-drag] [data-tip]::after { display: none }
+.glass-dock [data-tip]:not([hidden]) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--key);
+  height: 44px;
+  border-radius: 24px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .15s;
+}
+.glass-dock [type="radio"] {
+  appearance: none;
+  position: absolute;
+  margin: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  cursor: pointer;
+}
+.glass-dock :is(button, input):focus-visible {
+  color: inherit;
+  border-radius: 22px;
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.glass-dock svg {
+  pointer-events: none;
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  mix-blend-mode: var(--blend);
+  transition: transform .2s var(--ease);
+}
+.glass-dock [data-tip]:active svg { transform: scale(.88) }
+.glass-dock button:disabled { opacity: .43; cursor: default }
+.motion[data-paused] .pause, .motion:not([data-paused]) .play,
+.tune[aria-expanded="false"] .done, .tune[aria-expanded="true"] .sliders { display: none }
+
+#tint-control:not([hidden]) {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  padding: 0 8px 0 12px;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+#tint-control input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 36px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--glass-ink);
+  --track: linear-gradient(to right, currentColor var(--level), color-mix(in srgb, currentColor 20%, transparent) var(--level));
+  color: inherit;
+}
+#tint-control input::-webkit-slider-runnable-track {
+  background: var(--track);
+  border-radius: 4px;
+  height: 6px;
+}
+#tint-control input, #tint-control input::-webkit-slider-thumb {
+  appearance: none;
+  background: transparent;
+}
+#tint-control input::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 5px #00144242, 0 0 0 .5px #0001;
+}
+#tint-control output { min-width: 4.6ch; text-align: end }
+
+.glass-dock [data-tip]::after {
+  content: attr(data-tip);
+  pointer-events: none;
+  position: absolute;
+  bottom: calc(100% + 14px);
+  width: max-content;
+  background: var(--solid);
+  color: var(--glass-ink);
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: 0 3px 13px var(--shade);
+  visibility: hidden;
+}
+.glass-dock [data-tip]:focus-visible::after,
+.glass-dock label:has(:focus-visible)::after { visibility: visible }
+@media (hover: hover) {
+  .glass-dock:not(:has(:focus-visible)) [data-tip]:hover:not(:disabled)::after { visibility: visible; transition: visibility 0s .4s }
+  .glass-dock:not(:has(:focus-visible)) [data-tip]:hover:not(:disabled):not(:has(:checked)) { background: var(--over) }
+}
+@media (max-height: 660px) {
+  .glass-dock:not([hidden]) { bottom: max(10px, env(safe-area-inset-bottom)) }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .glass-dock:not([hidden]) {
+    background: var(--solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    border: 1px solid currentColor;
+  }
+  .glass-dock svg { mix-blend-mode: normal }
+  .scenes::before { outline: 1px solid currentColor; outline-offset: -2px }
+}
+@media (forced-colors: active) {
+  .wallpaper { display: none }
+  .glass-dock svg { stroke: ButtonText }
+}

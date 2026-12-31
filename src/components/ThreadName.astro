@@ -1,0 +1,89 @@
+---
+import { siteName } from "../lib/content";
+import { wordmark, type Sheet } from "../lib/wordmark";
+
+// Approximate the shader's curved ends with quadratic arcs for the first
+// paint, reduced motion, and browsers without WebGL.
+function outline({ bounds, top, bottom, slant = 0 }: Sheet) {
+  const [l, r, t, b] = bounds;
+  const [tl, tr, td] = top;
+  const [bl, br, bd] = bottom;
+  const slope = slant / (b - t);
+  const left = l + slant, right = r + slant;
+  return `M${l + tl} ${t} H${r + tr}
+    Q${r} ${t} ${r + slope * td} ${t + td}
+    L${right - slope * bd} ${b - bd} Q${right} ${b} ${right + br} ${b} H${left + bl}
+    Q${left} ${b} ${left - slope * bd} ${b - bd}
+    L${l + slope * td} ${t + td} Q${l} ${t} ${l + tl} ${t} Z`;
+}
+---
+
+<h1 id="name" lang="en" class:list={{ woven: wordmark }} aria-label={siteName}>
+  <span>{siteName}</span>
+  {wordmark && (
+    <svg aria-hidden="true" viewBox={`0 0 ${wordmark.width} 100`} width={wordmark.width} height="100">
+      <defs>
+        {[0, 1].map((side) => (
+          <linearGradient id={`silk-${side}`} x2="0" y2="1">
+            <stop stop-color="var(--shine)" />
+            <stop offset=".52" stop-color={side ? "var(--silver)" : "var(--steel)"} />
+            <stop offset=".93" stop-color={side ? "var(--steel)" : "var(--shade)"} />
+            <stop offset="1" stop-color={side ? "var(--shine)" : "var(--silver)"} />
+          </linearGradient>
+        ))}
+        <pattern id="fibres" patternUnits="userSpaceOnUse" width="5" height="100">
+          <path d="M1 0v100 M3 0v100" stroke="var(--shine)" opacity=".32" />
+        </pattern>
+      </defs>
+      {wordmark.sheets.map((sheet) => (
+        <path d={outline(sheet)} fill={`url(#silk-${Number(sheet.lit)})`} />
+      ))}
+      <path d={wordmark.sheets.map(outline).join(" ")} fill="url(#fibres)" />
+    </svg>
+  )}
+</h1>
+
+<style>
+  h1 {
+    font-size: clamp(42px, 7svh, 64px);
+    letter-spacing: -.045em;
+    line-height: 1;
+    font-weight: 600;
+  }
+  .woven {
+    position: relative;
+    width: min(4.85em, 76vw);
+    margin-inline: auto;
+    --shine: #fbf6e9;
+    --silver: #bccfe7;
+    --steel: #748fb4;
+    --shade: #404b6b;
+  }
+  :global([data-theme="light"]) .woven {
+    --shine: #8c9cb8;
+    --silver: #50618a;
+    --steel: #303b57;
+    --shade: #131927;
+  }
+  .woven span {
+    position: absolute;
+    inset: 0;
+    color: transparent;
+    white-space: nowrap;
+    font-size: min(1em, 16vw);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+  }
+  .woven[data-live] svg { visibility: hidden }
+  @media (max-width: 760px) {
+    h1 { font-size: clamp(42px, 12.5vw, 54px) }
+  }
+  @media (forced-colors: active) {
+    .woven span { color: CanvasText }
+    svg { visibility: hidden }
+  }
+</style>
